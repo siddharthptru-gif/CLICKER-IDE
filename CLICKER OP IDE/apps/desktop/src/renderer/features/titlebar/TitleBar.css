@@ -1,0 +1,79 @@
+.titlebar {
+  grid-area: titlebar;
+  height: var(--titlebar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-void);
+  border-bottom: 1px solid var(--stroke-soft);
+  padding-left: 12px;
+  position: relative;
+}
+.titlebar__left {
+  display: flex;
+  align-items: center;
+  min-width: 160px;
+}
+.titlebar__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-mid);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+.titlebar__brand svg {
+  color: var(--accent-hi);
+}
+.titlebar__search {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 360px;
+  max-width: 38vw;
+  height: 24px;
+  padding: 0 10px;
+  background: var(--bg-elev-1);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-chip);
+  color: var(--text-lo);
+  font-size: 12px;
+  transition: border-color var(--motion-micro);
+}
+.titlebar__search:hover {
+  border-color: var(--stroke-strong);
+}
+.titlebar__search span {
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.titlebar__search kbd {
+  font-size: 10px;
+  color: var(--text-faint);
+  font-family: var(--font-ui);
+}
+.titlebar__right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  min-width: 160px;
+  justify-content: flex-end;
+}
+.titlebar__badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--warning);
+  border: 1px solid var(--warning);
+  border-radius: 4px;
+  padding: 1px 5px;
+  margin-right: 4px;
+}

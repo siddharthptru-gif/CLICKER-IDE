@@ -1,0 +1,43 @@
+.memc { height: 100%; overflow-y: auto; background: var(--bg-base); }
+.memc__inner { max-width: 820px; margin: 0 auto; padding: 28px 40px 60px; }
+.memc__back { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-lo); margin-bottom: 18px; }
+.memc__back:hover { color: var(--text-hi); }
+.memc__head { display: flex; align-items: center; justify-content: space-between; }
+.memc__title { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 600; }
+.memc__title svg { color: var(--accent-hi); }
+.memc__head-actions { display: flex; gap: 6px; }
+.memc__btn--ghost { font-size: 12px; color: var(--text-mid); background: var(--bg-elev-2); border: 1px solid var(--stroke); border-radius: 6px; padding: 6px 12px; }
+.memc__btn--ghost:hover { color: var(--text-hi); border-color: var(--stroke-strong); }
+.memc__layers { display: flex; gap: 4px; margin: 18px 0; flex-wrap: wrap; }
+.memc__layers button { font-size: 12px; color: var(--text-lo); padding: 5px 12px; border-radius: 999px; border: 1px solid var(--stroke); }
+.memc__layers button.is-active { color: var(--text-hi); border-color: var(--accent); background: var(--selection); }
+.memc__add { border: 1px solid var(--stroke); border-radius: var(--radius-control); padding: 10px; background: var(--bg-elev-1); margin-bottom: 16px; }
+.memc__add textarea {
+  width: 100%; background: transparent; border: none; outline: none; resize: vertical;
+  color: var(--text-hi); font-size: 13px; font-family: var(--font-ui);
+}
+.memc__add-bar { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+.memc__add-bar select, .memc__search {
+  background: var(--bg-elev-2); border: 1px solid var(--stroke); border-radius: 6px; color: var(--text-hi); font-size: 12.5px; padding: 6px 9px;
+}
+.memc__search { flex: 1; }
+.memc__btn { display: flex; align-items: center; gap: 5px; background: var(--accent-grad); color: white; font-size: 12px; font-weight: 600; border-radius: 6px; padding: 6px 12px; }
+.memc__btn:disabled { opacity: 0.4; cursor: default; }
+.memc__list { display: flex; flex-direction: column; gap: 8px; }
+.memc__empty { color: var(--text-faint); font-size: 12.5px; padding: 18px 0; }
+.memc__item { display: flex; gap: 12px; padding: 12px 14px; background: var(--bg-elev-1); border: 1px solid var(--stroke); border-radius: var(--radius-control); }
+.memc__item.is-pinned { border-color: var(--accent); }
+.memc__item-main { flex: 1; min-width: 0; }
+.memc__item-content { font-size: 13px; color: var(--text-hi); white-space: pre-wrap; word-break: break-word; }
+.memc__item-meta { display: flex; gap: 6px; align-items: center; margin-top: 6px; font-size: 11px; color: var(--text-faint); flex-wrap: wrap; }
+.memc__layer { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.05em; padding: 1px 6px; border-radius: 4px; background: var(--bg-elev-3); color: var(--text-lo); }
+.memc__layer--user, .memc__layer--longterm { color: var(--accent-hi); }
+.memc__layer--agent { color: var(--accent-2); }
+.memc__layer--project, .memc__layer--workspace { color: var(--warning); }
+.memc__exp { color: var(--danger); }
+.memc__item-actions { display: flex; gap: 2px; align-items: flex-start; }
+.memc__item-actions button { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 5px; color: var(--text-lo); }
+.memc__item-actions button:hover { background: var(--bg-elev-3); color: var(--text-hi); }
+.memc__item-actions button.is-on { color: var(--accent-hi); }
+.memc__graph { border: 1px solid var(--stroke); border-radius: var(--radius-panel); background: var(--bg-void); padding: 10px; }
+.memc__svg { width: 100%; height: auto; display: block; }

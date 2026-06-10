@@ -1,0 +1,325 @@
+CLICKER IDE – CRITICAL STABILITY + BUILT-IN CODE EDITOR IMPLEMENTATION
+
+Perform a deep audit of the entire application before making changes.
+
+The IDE currently has a critical issue:
+
+CRITICAL BUG #1 – BLACK SCREEN / APP FREEZE
+
+When I send an Agent command such as:
+
+Build project
+Create application
+Generate code
+Refactor project
+
+the application sometimes becomes completely black and unresponsive.
+
+Symptoms:
+
+entire UI disappears
+black screen appears
+app freezes
+agent gets stuck
+requires restart
+
+I want a full root-cause investigation.
+
+Audit:
+
+React rendering
+Electron main process
+Electron renderer process
+IPC communication
+Agent execution pipeline
+Terminal execution pipeline
+Memory usage
+Infinite render loops
+Unhandled exceptions
+Promise rejections
+Stream handling
+Context updates
+Workspace refresh logic
+
+Implement:
+
+proper error boundaries
+crash recovery
+renderer recovery
+timeout protection
+safe cancellation
+loading fallbacks
+
+The application must NEVER go black when an agent runs.
+
+CHAT PANEL VISUAL FIXES
+
+Current chat styling needs improvement.
+
+Requirements:
+
+Change default accent
+
+Replace the permanent red styling.
+
+Use:
+
+Navy Blue
+Deep Blue
+VS Code style blue accents
+
+as the default theme.
+
+Do not inject red gradients.
+
+Do not force red highlights.
+
+Text selection
+
+When users select text in chat:
+
+Current behavior:
+
+weak/transparent selection
+
+Required behavior:
+
+Use a solid blue selection color.
+
+Selection must be clearly visible.
+
+Match modern IDE behavior.
+
+Examples:
+
+VS Code
+Cursor
+Windsurf
+MAJOR FEATURE – REAL CODE EDITOR
+
+The center area of Clicker IDE must become a true code editor.
+
+Currently it is mostly agent-focused.
+
+I want:
+
+Editor Features
+tabs
+multiple files
+split view
+syntax highlighting
+minimap
+line numbers
+code folding
+find/replace
+breadcrumbs
+go to line
+symbol navigation
+
+Use a professional editor foundation (such as Monaco Editor).
+
+The experience should feel similar to VS Code.
+
+WORKSPACE MODE
+
+Users should be able to:
+
+create files
+edit files
+delete files
+rename files
+create folders
+drag/drop files
+
+without using the AI.
+
+The IDE must function as a normal coding IDE too.
+
+LANGUAGE SUPPORT
+
+Support all major languages commonly supported in VS Code editing experience:
+
+JavaScript
+TypeScript
+HTML
+CSS
+Python
+Java
+C
+C++
+C#
+Go
+Rust
+PHP
+Kotlin
+Swift
+Dart
+Ruby
+Lua
+SQL
+JSON
+YAML
+Markdown
+
+and other Monaco-supported languages.
+
+RUN CODE FEATURE
+
+Add a dedicated Run System.
+
+Users should be able to:
+
+write code
+run code
+see output
+
+without requiring the AI.
+
+EXECUTION PANEL
+
+Add:
+
+Run
+
+Stop
+
+Restart
+
+Clear Output
+
+Show:
+
+stdout
+stderr
+exit code
+
+in a dedicated output panel.
+
+LANGUAGE RUNTIME DETECTION
+
+When opening a project:
+
+Automatically detect:
+
+Node.js
+Python
+Java
+C#
+Go
+Rust
+C++
+PHP
+
+and suggest execution methods.
+
+TERMINAL INTEGRATION
+
+Integrated terminal should support:
+
+PowerShell
+PowerShell 7
+CMD
+Git Bash (if installed)
+
+Users can switch between terminals.
+
+Terminal always starts in workspace folder.
+
+DEPENDENCY MANAGEMENT
+
+Implement dependency assistance.
+
+Examples:
+
+Node.js
+
+npm install
+npm update
+pnpm
+yarn
+
+Python
+
+pip install
+requirements.txt
+virtual environments
+
+Java
+
+Maven
+Gradle
+
+Rust
+
+Cargo
+
+Go
+
+go mod
+
+The IDE should detect missing dependencies and offer installation actions.
+
+AGENT + EDITOR COEXISTENCE
+
+The AI Agent must work directly with the editor.
+
+When agent edits files:
+
+open affected file
+show modifications
+update editor live
+show diff if needed
+
+Users should see code changing in real time.
+
+PERFORMANCE REQUIREMENTS
+
+Optimize:
+
+startup speed
+editor responsiveness
+workspace loading
+file indexing
+agent execution
+memory usage
+
+Prevent UI freezes during:
+
+indexing
+builds
+terminal execution
+agent operations
+
+Move heavy operations off the UI thread.
+
+FINAL RESULT
+
+Clicker IDE should feel like:
+
+VS Code (editing experience)
+Cursor (AI workflow)
+Windsurf (agent execution)
+
+combined into one application.
+
+The application must:
+
+Never freeze into a black screen.
+Use blue accents instead of forced red styling.
+Have a real VS Code–style editor in the center area.
+Allow manual coding without AI.
+Support running code and viewing output.
+Support integrated terminals.
+Allow agents to edit files directly.
+Remain smooth and responsive during all operations.
+
+After implementation:
+
+run a complete stability audit
+verify no black-screen crashes
+verify editor functionality
+verify terminal functionality
+verify run/stop execution
+verify agent/editor integration
+
+Then generate a new production build and provide a detailed implementation report showing exactly what was added, fixed, and verified.

@@ -1,0 +1,73 @@
+.output {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bg-base);
+}
+.output__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--stroke-soft);
+  flex-shrink: 0;
+}
+.output__channel {
+  background: var(--bg-elev-2);
+  border: 1px solid var(--stroke);
+  border-radius: 5px;
+  color: var(--text-mid);
+  font-size: 11.5px;
+  padding: 3px 8px;
+}
+.output__spacer {
+  flex: 1;
+}
+.output__btn {
+  font-size: 11px;
+  color: var(--text-lo);
+  border: 1px solid var(--stroke);
+  border-radius: 5px;
+  padding: 3px 8px;
+}
+.output__btn.is-on {
+  color: var(--accent-hi);
+  border-color: var(--accent);
+}
+.output__body {
+  flex: 1;
+  overflow: auto;
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.output__body.is-wrap .output__msg {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.output__line {
+  display: flex;
+  gap: 8px;
+  color: var(--text-mid);
+}
+.output__line--warn .output__msg {
+  color: var(--warning);
+}
+.output__line--error .output__msg {
+  color: var(--danger);
+}
+.output__time {
+  color: var(--text-faint);
+  flex-shrink: 0;
+}
+.output__chan {
+  color: var(--accent-2);
+  flex-shrink: 0;
+}
+.output__msg {
+  white-space: pre;
+}
+.output__empty {
+  color: var(--text-faint);
+}

@@ -1,0 +1,48 @@
+.sidepanel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.sidepanel__placeholder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  color: var(--text-faint);
+  text-align: center;
+}
+.sidepanel__phase {
+  font-size: 12px;
+  line-height: 1.6;
+  max-width: 200px;
+}
+.sidepanel__memadd { padding: 0 10px 8px; }
+.sidepanel__memadd input {
+  width: 100%;
+  background: var(--bg-elev-2);
+  border: 1px solid var(--stroke);
+  border-radius: 6px;
+  color: var(--text-hi);
+  font-size: 12px;
+  padding: 6px 9px;
+  outline: none;
+}
+.sidepanel__memadd input:focus { border-color: var(--accent); }
+.sidepanel__memlist { flex: 1; overflow-y: auto; padding: 0 6px 12px; }
+.sidepanel__memempty { color: var(--text-faint); font-size: 12px; padding: 12px; text-align: center; }
+.sidepanel__mem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  font-size: 12px;
+  color: var(--text-mid);
+  border-radius: 5px;
+}
+.sidepanel__mem:hover { background: var(--bg-elev-2); }
+.sidepanel__mem svg { color: var(--accent-hi); flex-shrink: 0; }
+.sidepanel__mem-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidepanel__mem-layer { font-size: 9px; color: var(--text-faint); text-transform: uppercase; flex-shrink: 0; }

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  CLICKER IDE — Royal OP logo (cursor crown).
+  Royal-black backdrop with a gradient stroked cursor arrow whose tip
+  doubles as a three-point crown. Designed at 512×512; scales cleanly to
+  16/32/48/64/128/256/512 raster sizes for the Windows .ico.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Royal black gradient: deep void → cool elev-2 -->
+    <radialGradient id="bgGrad" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#161620"/>
+      <stop offset="55%" stop-color="#0B0B10"/>
+      <stop offset="100%" stop-color="#050507"/>
+    </radialGradient>
+
+    <!-- Accent gradient: electric violet to cyan (PRD 6.0 accent-grad) -->
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9B82FF"/>
+      <stop offset="55%" stop-color="#7C5CFF"/>
+      <stop offset="100%" stop-color="#27E0E0"/>
+    </linearGradient>
+
+    <linearGradient id="crownGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFE7A8"/>
+      <stop offset="50%" stop-color="#F5C76A"/>
+      <stop offset="100%" stop-color="#B98A2A"/>
+    </linearGradient>
+
+    <!-- Soft glow for the breathing AI ribbon feel -->
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="10" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+  </defs>
+
+  <!-- Squircle backdrop -->
+  <rect x="16" y="16" width="480" height="480" rx="108" ry="108" fill="url(#bgGrad)"/>
+  <!-- Subtle accent rim so it reads as a layered surface, not a flat black -->
+  <rect x="16.5" y="16.5" width="479" height="479" rx="107.5" ry="107.5"
+        fill="none" stroke="#1C1C24" stroke-width="1"/>
+
+  <!-- Ambient violet bloom behind the mark -->
+  <ellipse cx="256" cy="276" rx="170" ry="120" fill="#7C5CFF" opacity="0.18" filter="url(#softGlow)"/>
+
+  <!-- Crown sitting above the cursor -->
+  <g transform="translate(0,0)">
+    <!-- Crown band -->
+    <path d="M168 162 L344 162 L334 196 L178 196 Z"
+          fill="url(#crownGold)" opacity="0.95"/>
+    <!-- Three jeweled points (the 'royal' cue) -->
+    <path d="M178 162 L210 96 L240 162 Z M232 162 L256 70 L280 162 Z M272 162 L302 96 L334 162 Z"
+          fill="url(#crownGold)"/>
+    <!-- Jewel highlights -->
+    <circle cx="210" cy="118" r="6" fill="#27E0E0"/>
+    <circle cx="256" cy="92"  r="7" fill="#7C5CFF"/>
+    <circle cx="302" cy="118" r="6" fill="#27E0E0"/>
+    <!-- Band shadow line -->
+    <path d="M178 196 L334 196" stroke="#7a5512" stroke-width="2" opacity="0.6"/>
+  </g>
+
+  <!-- Cursor arrow — gradient fill, accent stroke, glowing -->
+  <g filter="url(#glow)">
+    <!-- Classic mouse cursor outline; tail pointing down-right.
+         Tuned so the body sits centered under the crown. -->
+    <path d="M196 212
+             L196 384
+             L240 348
+             L264 408
+             L296 396
+             L272 336
+             L324 332
+             Z"
+          fill="url(#accentGrad)"
+          stroke="#0A0A0C"
+          stroke-width="6"
+          stroke-linejoin="round"/>
+    <!-- Inner highlight stroke for premium feel -->
+    <path d="M196 212
+             L196 384
+             L240 348
+             L264 408
+             L296 396
+             L272 336
+             L324 332
+             Z"
+          fill="none"
+          stroke="#F4F4F6"
+          stroke-width="1.4"
+          stroke-linejoin="round"
+          opacity="0.55"/>
+  </g>
+
+  <!-- Click ripple under the cursor tail (subtle motion cue) -->
+  <g opacity="0.55">
+    <circle cx="280" cy="408" r="22" fill="none" stroke="url(#accentGrad)" stroke-width="2"/>
+    <circle cx="280" cy="408" r="34" fill="none" stroke="url(#accentGrad)" stroke-width="1.4" opacity="0.6"/>
+    <circle cx="280" cy="408" r="46" fill="none" stroke="url(#accentGrad)" stroke-width="1"   opacity="0.35"/>
+  </g>
+
+  <!-- Wordless lockup: a small accent dot bottom-center for balance -->
+  <circle cx="256" cy="452" r="3" fill="#27E0E0"/>
+</svg>

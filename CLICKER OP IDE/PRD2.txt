@@ -1,0 +1,1117 @@
+<aside>
+🖱️
+
+**CLICKER IDE** — a Windows-only, AI-native coding IDE engineered to surpass Cursor, Windsurf, VS Code AI, and Antigravity. This document is the single source of truth for product, architecture, design, security, and delivery.
+
+**Document status:** v2.0 — Ultra-detailed production blueprint
+
+**Authored for:** Opus 4.8 autonomous AI coding agent (primary implementer)
+
+**Platform:** Windows 10 21H2+ / Windows 11 (x64 + ARM64)
+
+**Stack:** Electron · React · TypeScript · Monaco · Rust sidecar · Firebase
+
+</aside>
+
+## 0. How to read this document (Opus 4.8 implementation contract)
+
+This PRD is written to be executed by an autonomous coding agent (Opus 4.8) with human supervision. It is intentionally exhaustive so the agent can plan, scaffold, and implement without ambiguity.
+
+<aside>
+🤖
+
+**Agent operating rules**
+
+- Treat every **FR-** ID as a contract. Do not silently drop a requirement; if blocked, raise it in the run summary.
+- Build in the **phase order** of §20 unless a dependency forces resequencing. Each phase has explicit **Definition of Done (DoD)** gates.
+- Every change must be a reviewable diff with a checkpoint. Never run destructive commands without an approval gate.
+- Prefer **vertical slices**: ship one fully working flow end-to-end before broadening.
+- All secrets stay in the local vault. Never write keys or source code to Firebase.
+</aside>
+
+| Convention | Meaning |
+| --- | --- |
+| `FR-<area>-<n>` | Functional requirement, contractually testable |
+| `NFR-<n>` | Non-functional requirement with a numeric target |
+| `US-<epic><n>` | User story with acceptance criteria |
+| Priority `P0/P1/P2` | Must / Should / Could for the named release |
+| `ADR-<n>` | Architecture Decision Record (see §26) |
+
+---
+
+## 1. Executive Summary
+
+CLICKER IDE is a premium, AI-first desktop development environment for Windows. It fuses a best-in-class human editing experience (Monaco-based) with a multi-agent AI system capable of autonomous coding, refactoring, debugging, and architecture generation across repositories up to and beyond 10M lines of code.
+
+### 1.1 Vision
+
+Deliver the fastest, cleanest, most modern AI IDE on Windows — one where AI is not a side panel bolted onto an editor, but the connective tissue of every workflow, from a single inline edit to multi-day autonomous engineering tasks.
+
+### 1.2 Strategic Pillars
+
+| Pillar | Promise | How we win | Proof metric |
+| --- | --- | --- | --- |
+| **Speed** | Faster than Cursor | Native Rust indexing sidecar, incremental embeddings, sub-50ms inline suggestions, lazy renderer hydration, V8 snapshots | Inline P50 ≤ 90ms; cold start ≤ 1.8s |
+| **Clarity** | Cleaner than Windsurf | Single unified AI surface, zero-clutter command model, progressive disclosure UI | Task completion w/o docs ≥ 90% |
+| **Modernity** | More modern than VS Code | OLED-black futuristic theme, GPU-accelerated UI, agent-native layout | 60fps sustained typing |
+| **Autonomy** | Beyond Antigravity | Multi-agent orchestration, planning + execution loops, verifiable task graphs | Agent success ≥ 85% |
+| **Trust** | Enterprise-grade | Credential vault, agent sandboxing, command confirmation, full audit trail | 0 unsanctioned destructive ops |
+
+### 1.3 Target Users
+
+- Professional software engineers building production systems on Windows.
+- Enterprise teams needing governance, audit, and bring-your-own-model.
+- Solo builders & startups wanting autonomous AI velocity.
+- AI-forward developers who want full control over models, endpoints, and memory.
+
+### 1.4 Differentiators
+
+- **Bring-Your-Own-Everything:** 11+ providers + unlimited custom endpoints, with discovery, health, latency, and rate-limit detection.
+- **Layered memory system:** session → workspace → project → user → agent → long-term, backed by a knowledge graph.
+- **Verifiable autonomy:** every autonomous run produces a task graph, diffs, and a reversible checkpoint.
+- **Windows-native installer:** dependency checks, repair, recovery, migration, auto-update.
+- **Premium futuristic aesthetic:** OLED-black theme, motion design language, GPU compositing.
+
+### 1.5 Success Metrics (North Stars)
+
+| Metric | Target (P50) | Guardrail (P95) | Measurement method |
+| --- | --- | --- | --- |
+| Cold start | ≤ 1.8s | ≤ 3.0s | Telemetry boot trace, splash→interactive |
+| Warm start | ≤ 600ms | ≤ 1.2s | Process resume to first paint |
+| Inline suggestion latency | ≤ 90ms local / ≤ 400ms remote | ≤ 180ms / ≤ 900ms | Keystroke→ghost-text render |
+| Agent task success rate | ≥ 85% | — | SWE-bench-style internal suite |
+| 10M LOC initial index | ≤ 12 min background | ≤ 20 min | Indexer benchmark harness |
+| D30 retention | ≥ 55% | — | Cohort analytics |
+| Crash-free sessions | ≥ 99.7% | — | Crash reporter |
+
+---
+
+## 2. Complete PRD
+
+### 2.1 Product Scope
+
+CLICKER IDE is a full desktop IDE: file editing, multi-language support, integrated terminal, Git, debugging, extensions, and a deeply integrated multi-agent AI system. It is Windows-only by design to maximize native performance and OS integration.
+
+### 2.2 In Scope (v1.0 → v2.0)
+
+- Monaco-based multi-tab editor with LSP, diagnostics, and IntelliSense.
+- AI Chat, Composer, Inline Edit, Agent Mode, Autonomous Mode, Planning Mode.
+- Multi-file generation and editing with Smart Apply / Smart Diff.
+- Repository & workspace understanding, semantic search, codebase memory.
+- Multi-model + custom endpoint management.
+- Integrated terminal (PowerShell, CMD, Git Bash, WSL).
+- Full Git suite incl. graph, rebase, cherry-pick, conflict resolution.
+- Extension marketplace (install/update/remove/rate/search/publish).
+- Firebase Google Sign-In, profiles, realtime sync, usage/billing.
+- Windows installer wizard with repair/recovery/migration/auto-update.
+- Security: credential vault, encryption, sandboxing, permissioning.
+
+### 2.3 Out of Scope (v1.0)
+
+- macOS / Linux builds (future expansion).
+- Real-time multiplayer co-editing (planned v2.5).
+- Self-hosted on-prem control plane (planned enterprise track).
+- Mobile companion app.
+
+### 2.4 Assumptions & Constraints
+
+- Electron + React + TypeScript renderer; Node main process; Rust/native sidecar for indexing & embeddings.
+- Firebase for auth, profile, realtime config/usage; **not** for source code storage.
+- All source code stays on local disk; AI calls go to user-configured providers.
+- API keys never leave the device unencrypted; vault uses Windows DPAPI + AES-256-GCM.
+
+### 2.5 High-Level Feature Map
+
+| Domain | Capabilities |
+| --- | --- |
+| Editing | Monaco, multi-cursor, minimap, folding, LSP, formatting, snippets, sticky scroll, inlay hints |
+| AI | Chat, Composer, Inline Edit, Agent, Autonomous, Planning, Research, Debug, Refactor, Architect, Document, Testing, Deployment, Review |
+| Context | Repo graph, embeddings, semantic search, context compression & ranking, dependency proximity |
+| Memory | Session, Workspace, Project, User, Agent, Long-Term, Knowledge Graph |
+| Models | 11 providers + custom endpoints, discovery, test, health, latency, fallback chains |
+| Tooling | Terminal, Git, Problems, Output, Debugger (DAP), Tasks, Test Explorer |
+| Platform | Installer, auto-update, telemetry, crash reporting, marketplace, sync |
+
+---
+
+## 3. User Stories
+
+Stories use the format: *As a [persona], I want [capability], so that [outcome].* Each carries acceptance criteria (AC).
+
+### 3.1 Onboarding & Auth
+
+- **US-A1:** As a new user, I want to install via a guided wizard, so that the IDE works without manual setup. **AC:** Wizard verifies dependencies, installs runtimes, creates shortcuts, launches app.
+- **US-A2:** As a user, I want to sign in with Google only, so that I never manage passwords. **AC:** Google OAuth completes via Firebase; failed/cancelled auth returns to login with clear error.
+- **US-A3:** As a returning user, I want my session remembered securely, so that I skip re-login. **AC:** Refresh token stored encrypted; silent re-auth on launch; revocation supported.
+
+### 3.2 Editing
+
+- **US-E1:** As a developer, I want multi-tab Monaco editing with LSP, so that I get IntelliSense and diagnostics. **AC:** Hover, go-to-def, rename, diagnostics render < 200ms.
+- **US-E2:** As a developer, I want inline AI edits on a selection, so that I can transform code in place. **AC:** Ctrl+K opens inline prompt; diff preview; accept/reject.
+
+### 3.3 AI Chat & Composer
+
+- **US-AI1:** As a developer, I want to chat with my codebase, so that I get context-aware answers with file citations. **AC:** Responses cite files/lines; @-mentions attach context.
+- **US-AI2:** As a developer, I want the Composer to generate across multiple files, so that I can scaffold features. **AC:** Multi-file plan → diff → Smart Apply with per-file accept/reject.
+
+### 3.4 Agents & Autonomy
+
+- **US-AG1:** As a developer, I want an agent to fix a failing build autonomously, so that I save time. **AC:** Agent reads errors, edits files, runs build, iterates until green or asks for help.
+- **US-AG2:** As a lead, I want to monitor agent runs, so that I can supervise autonomous work. **AC:** Live task queue, timeline, logs, pause/stop, checkpoint rollback.
+
+### 3.5 Models & Endpoints
+
+- **US-M1:** As a power user, I want to add any provider or custom endpoint, so that I'm not locked in. **AC:** Add/edit/delete/test keys; auto-discover models; per-model params.
+
+### 3.6 Tooling
+
+- **US-T1:** As a developer, I want an integrated terminal with PowerShell/CMD/Git Bash/WSL, so that I run commands without leaving the IDE. **AC:** Tabs, splits, profiles, persistence.
+- **US-T2:** As a developer, I want full Git including graph and conflict resolution. **AC:** Commit/push/pull/branch/merge/rebase/cherry-pick + 3-way merge UI.
+
+### 3.7 Memory
+
+- **US-MEM1:** As a developer, I want the IDE to remember project conventions, so that AI output matches my style. **AC:** Project memory persists rules; surfaced in AI context; user-editable.
+
+### 3.8 Extensions
+
+- **US-X1:** As a developer, I want to install and publish extensions. **AC:** Search/install/update/remove/rate; publish flow with signing.
+
+### 3.9 Enterprise/Admin
+
+- **US-EN1:** As an admin, I want command confirmation and sandboxing. **AC:** Risky commands require explicit approval; sandbox blocks out-of-workspace writes.
+
+---
+
+## 4. Functional Requirements
+
+IDs use `FR-<area>-<n>`. Priority: P0 (must), P1 (should), P2 (could).
+
+### 4.1 Authentication (FR-AUTH)
+
+| ID | Requirement | Priority |
+| --- | --- | --- |
+| FR-AUTH-1 | Support Google Sign-In via Firebase Auth only (no email/password, phone, anonymous). | P0 |
+| FR-AUTH-2 | Use system browser / secure embedded OAuth (loopback redirect, PKCE) for the Google consent flow. | P0 |
+| FR-AUTH-3 | Persist ID/refresh tokens in the encrypted credential vault. | P0 |
+| FR-AUTH-4 | Silent token refresh on launch; graceful re-auth on expiry/revocation. | P0 |
+| FR-AUTH-5 | Create/update user profile node in Realtime DB on first login. | P0 |
+| FR-AUTH-6 | Sign-out clears tokens and local session caches. | P0 |
+
+### 4.2 Editor (FR-EDIT)
+
+| ID | Requirement | Priority |
+| --- | --- | --- |
+| FR-EDIT-1 | Monaco multi-tab, split-view, multi-cursor, minimap, folding, bracket colorization. | P0 |
+| FR-EDIT-2 | LSP integration: hover, completion, go-to-def/refs, rename, signature help, diagnostics. | P0 |
+| FR-EDIT-3 | Formatters & linters per-language; format on save (configurable). | P1 |
+| FR-EDIT-4 | Inline AI ghost-text suggestions with tab-to-accept. | P0 |
+| FR-EDIT-5 | Inline Edit (Ctrl+K) with diff preview & accept/reject. | P0 |
+| FR-EDIT-6 | Debugger via Debug Adapter Protocol (breakpoints, watch, call stack, step). | P1 |
+| FR-EDIT-7 | Multi-line predictive edits (next-edit prediction) across the file. | P1 |
+
+### 4.3 AI Surfaces (FR-AI)
+
+| ID | Requirement | Priority |
+| --- | --- | --- |
+| FR-AI-1 | AI Chat with streaming, citations, @-mentions of files/symbols/folders. | P0 |
+| FR-AI-2 | Composer for multi-file generation with plan → diff → Smart Apply. | P0 |
+| FR-AI-3 | Smart Diff & Smart Apply with per-hunk accept/reject and conflict handling. | P0 |
+| FR-AI-4 | Semantic search across the indexed codebase. | P0 |
+| FR-AI-5 | Context compression & ranking to fit model windows. | P0 |
+| FR-AI-6 | Mode switching: Chat / Edit / Agent / Autonomous / Planning / Research / Debug / Refactor / Architect / Document / Testing / Deployment / Review. | P0 |
+
+### 4.4 Agent System (FR-AGENT)
+
+| ID | Requirement | Priority |
+| --- | --- | --- |
+| FR-AGENT-1 | Tool use: read/create/delete/rename files, run terminal commands, search, build. | P0 |
+| FR-AGENT-2 | Planning loop generating a reviewable task graph before execution. | P0 |
+| FR-AGENT-3 | Execution loop with self-verification (build/test) and retry. | P0 |
+| FR-AGENT-4 | Checkpoints with one-click rollback per step. | P0 |
+| FR-AGENT-5 | Live monitoring: queue, timeline, logs, pause/resume/stop. | P0 |
+| FR-AGENT-6 | Command confirmation gate for risky/destructive operations. | P0 |
+| FR-AGENT-7 | Parallel sub-agents with shared task graph and merge-safe edits. | P1 |
+
+### 4.5 Models & Endpoints (FR-MODEL)
+
+| ID | Requirement | Priority |
+| --- | --- | --- |
+| FR-MODEL-1 | Built-in providers: OpenAI, Anthropic, Gemini, DeepSeek, Qwen, Mistral, OpenRouter, Groq, Together AI, xAI, Perplexity. | P0 |
+| FR-MODEL-2 | Custom provider: base URL, key, headers, model name, provider name. | P0 |
+| FR-MODEL-3 | Key lifecycle: add/edit/delete/test. | P0 |
+| FR-MODEL-4 | Auto model discovery, health check, latency check, rate-limit detection. | P0 |
+| FR-MODEL-5 | Per-model params: context length, temperature, max tokens, reasoning level, streaming, endpoint. | P0 |
+| FR-MODEL-6 | Default model + per-mode model routing + fallback chains. | P1 |
+
+### 4.6 Terminal, Git, Extensions (FR-TGE)
+
+| ID | Requirement | Priority |
+| --- | --- | --- |
+| FR-TGE-1 | Terminal: PowerShell/CMD/Git Bash/WSL, tabs, splits, profiles, history, persistence. | P0 |
+| FR-TGE-2 | Git: commit/push/pull/branch/merge/cherry-pick/rebase + conflict UI, visual diff, history, graph. | P0 |
+| FR-TGE-3 | Extensions: install/update/remove/rate/search/publish/manage. | P1 |
+
+---
+
+## 5. Non-Functional Requirements
+
+| Category | Requirement | Target |
+| --- | --- | --- |
+| Performance | Cold start P50 / P95 | ≤ 1.8s / ≤ 3.0s |
+| Performance | Warm start P50 | ≤ 600ms |
+| Performance | Inline suggestion latency | ≤ 90ms local / ≤ 400ms remote |
+| Performance | UI frame rate | 60fps; no jank > 50ms during typing |
+| Scalability | Repository size | 10M+ LOC, 1M+ files |
+| Resource | Idle memory | ≤ 450MB renderer baseline |
+| Resource | CPU idle | ≤ 1% (no active indexing) |
+| Resource | GPU | Hardware-accelerated compositing; graceful software fallback |
+| Reliability | Crash-free sessions | ≥ 99.7% |
+| Reliability | Data durability | No edit loss; autosave + journaling |
+| Security | Secret storage | DPAPI + AES-256-GCM vault |
+| Privacy | Source code | Never uploaded to Firebase; AI calls only to user-configured providers |
+| Accessibility | Standard | WCAG 2.1 AA; full keyboard nav; screen-reader labels |
+| i18n | Localization | String externalization; RTL-ready (v2) |
+| Observability | Telemetry | Opt-in, anonymized, with crash reporting |
+| Compatibility | OS | Windows 10 21H2+ / Windows 11, x64 + ARM64 |
+
+---
+
+## 6. UI Specification
+
+Every screen is specified with Purpose, Components, Layout, Interactions, States, and Animations. The design language is **Clicker Noir**, built on a **Royal Black** foundation — deep near-black surfaces with a faint cool blue-violet undertone, layered elevation, glassmorphic overlays, restrained electric-violet/cyan accents, and GPU-composited motion. The goal is a flagship, *premium* feel that out-classes Cursor and Windsurf: darker, calmer, smoother, and more cohesive — never a flat, harsh black.
+
+### 6.0 Global Design System — "Royal Black"
+
+Royal Black is **not** flat `#000`. It is a **layered black system**: each elevation step lifts the surface a few luminance points and adds a whisper of cool tint, so depth reads naturally without heavy borders or shadows. Accents are used sparingly and always *mean* something (AI active, focus, selection, danger).
+
+#### Color tokens
+
+| Token | Value | Usage |
+| --- | --- | --- |
+| `--bg-void` | #050507 | Behind-everything backdrop, window gutters |
+| `--bg-base` | #0A0A0C | Editor canvas / app background (royal black) |
+| `--bg-elev-1` | #101016 | Docked panels & side bars |
+| `--bg-elev-2` | #16161E | Cards, message bubbles, input wells |
+| `--bg-elev-3` | #1E1E29 | Floating menus, dialogs |
+| `--bg-glass` | rgba(20,20,30,.72) + blur 20px | Overlays, command palette, AI surface |
+| `--stroke-soft` | #1C1C24 | Subtle dividers |
+| `--stroke` | #26262E | 1px hairline borders |
+| `--stroke-strong` | #34343F | Focused / active borders |
+| `--accent` | #7C5CFF | Primary (electric violet) |
+| `--accent-hi` | #9B82FF | Hover / active accent |
+| `--accent-2` | #27E0E0 | Secondary (cyan), AI active |
+| `--accent-grad` | 135deg #7C5CFF → #27E0E0 | AI glow, active rails, primary buttons |
+| `--glow` | 0 0 24px rgba(124,92,255,.45) | Focus / AI streaming glow |
+| `--text-hi` | #F4F4F6 | Primary text |
+| `--text-mid` | #C2C2CC | Body / secondary text |
+| `--text-lo` | #9A9AA5 | Tertiary / labels |
+| `--text-faint` | #5E5E6B | Hints, placeholders |
+| `--danger` | #FF5C72 | Destructive |
+| `--warning` | #FFB23D | Caution |
+| `--success` | #3DDC84 | Success |
+| Font | Inter (UI), JetBrains Mono (code) | Typography |
+| Radius | 12px panels / 8px controls / 6px chips | Corner radii |
+| Motion | 120ms micro / 220ms standard / 400ms hero; cubic-bezier(.2,.8,.2,1) | Timing |
+
+#### Elevation system (z-depth)
+
+- **L0** `--bg-void` → window backdrop & gutters.
+- **L1** `--bg-base` → editor & main canvas.
+- **L2** `--bg-elev-1` → docked panels (Explorer, AI Surface, Bottom Dock).
+- **L3** `--bg-elev-2` → cards, message bubbles, input wells.
+- **L4** `--bg-elev-3` + glass → floating layers (palette, menus, dialogs).
+- **Depth cue:** each step adds luminance, *not* drop-shadows. Docked panels separate with a 1px `--stroke`; shadows (`0 12px 40px rgba(0,0,0,.55)`) appear only on floating L4.
+
+#### Glass, glow & gradients
+
+- Overlays use `backdrop-filter: blur(20px) saturate(120%)` over `--bg-glass` for a frosted royal-black feel.
+- The **AI Surface** paints a soft `--accent-grad` edge-glow whenever AI is active or streaming (a slow "breathing" pulse).
+- Accent gradient is reserved for: active activity-bar rail, AI streaming indicator, and primary buttons — never decorative.
+- Selection fill `rgba(124,92,255,.18)`; focus ring `2px --accent` + `--glow`.
+
+#### Motion language
+
+- Tiers: **micro 120ms** (hover/press), **standard 220ms** (panel/resize/dock), **hero 400ms** (splash, view transitions).
+- Easing: `cubic-bezier(.2,.8,.2,1)` for enters; `cubic-bezier(.4,0,1,1)` for exits.
+- Token streaming renders at 60fps with **zero reflow** — incoming tokens fade in without shifting layout.
+- All motion honors `prefers-reduced-motion` → degrades to instant / opacity-only.
+
+#### Spacing & layout grid
+
+- 4px base unit; spacing scale **4 / 8 / 12 / 16 / 24 / 32**.
+- Panels snap to an 8px grid. Min side-panel 240px; AI Surface min 360px / max 720px.
+- Density modes: **Comfortable** (default) and **Compact** (−2px paddings), toggled in Settings.
+
+**Global principles:** progressive disclosure, single AI surface, keyboard-first, zero layout shift, GPU compositing, reduced-motion honoring, and **calm by default** — accents and motion never compete with the code.
+
+### 6.1–6.31 Screen Catalog
+
+- **6.1 Splash Screen**
+    - **Purpose:** Brand moment while the app boots, restores session, warms the index.
+    - **Components:** Animated Clicker logo (cursor glyph), version label, progress shimmer bar, status line, subtle particle field.
+    - **Layout:** Centered logo on full-bleed black; status + progress bottom-center; frameless 720×460, draggable.
+    - **Interactions:** Non-interactive except Esc to cancel slow boot → safe mode prompt.
+    - **States:** Booting → Restoring session → Warming index → Ready; Error (corrupt profile → Recovery Mode link).
+    - **Animations:** Logo draw-on (400ms), accent pulse loop, progress shimmer, fade-out (240ms).
+- **6.2 Login Screen**
+    - **Purpose:** Authenticate exclusively via Google Sign-In (Firebase).
+    - **Components:** Brand lockup, tagline, "Continue with Google" button, legal links, "Trouble signing in?" link, error banner.
+    - **Layout:** Centered card (420px) on black with animated gradient mesh.
+    - **Interactions:** Click → secure OAuth (loopback/PKCE) → token; cancel → inline message; retry on error.
+    - **States:** Idle · Authenticating · Success · Error · Offline.
+    - **Animations:** Card rise+fade (240ms), button depress, success checkmark morph.
+- **6.3 Workspace Shell**
+    - **Purpose:** Root IDE shell hosting all panels with a stable, Cursor/Windsurf-class layout that never shifts.
+    - **Layout grid:** CSS-grid `[activity 48px] [side 240–480 resizable] [editor 1fr] [ai-surface 360–720 resizable]`, with a full-width Bottom Dock row and a 24px Status Bar. All dividers are drag-resizable with snap points; panels collapse to icon rails.
+    - **Regions:**
+        - *Activity Bar (L2):* 48px rail; active item shows an `--accent-grad` indicator + glow.
+        - *Side Panel (L2):* Explorer / Search / Git / Extensions / Memory / Agents.
+        - *Editor Group (L1):* tabs + breadcrumbs + Monaco; horizontal/vertical splits.
+        - *AI Surface (L2, glass on focus):* right-docked, dockable left/bottom or float; persists across modes.
+        - *Bottom Dock (L2):* Terminal / Problems / Output / Debug / Test.
+        - *Status Bar (L0):* branch, diagnostics, model chip, agent status, indexing.
+    - **Interactions:** Drag to resize/dock/float; Ctrl+B side panel; Ctrl+J bottom dock; Ctrl+Alt+I AI surface; drag tabs to split; double-click divider to reset; layout persists per workspace.
+    - **States:** No folder (welcome) · Folder open · Indexing (status shimmer) · Agent running (AI-surface accent-glow border) · Zen/Focus (panels hidden).
+    - **Animations:** Panel slide/resize 220ms, dock snap spring, welcome cards stagger-in, AI-surface glow breathes while streaming.
+- **6.4 Editor Screen**
+    - **Components:** Tab bar (pinned/preview, dirty dot, split controls), breadcrumb, Monaco, minimap, ghost-text, Ctrl+K widget, diff gutters, sticky scroll, peek windows.
+    - **Interactions:** Multi-cursor, F12 go-to-def, F2 rename, hover docs, Ctrl+K, Tab accept, right-click ("Ask Clicker", "Edit with AI", "Explain").
+    - **States:** Clean/Dirty, Read-only, Diff, Merge-conflict, AI-suggesting (cyan underline), Applying AI diff.
+    - **Animations:** Ghost-text fade-in, diff hunk highlight sweep, hunk collapse, tab slide.
+- **6.5 Chat Panel (AI Surface — Chat) — flagship chat experience**
+    - **Purpose:** A polished, codebase-aware conversational surface that feels more refined than Cursor/Windsurf chat — deep Royal Black, glassy, smooth-streaming, and keyboard-first.
+    - **Layout (top → bottom):**
+        - *Header bar:* auto-named conversation title, model selector, mode selector, in-scope context pills (@files/folders), token/cost meter, history & new-chat buttons.
+        - *Transcript (scroll):* alternating turns on the L1 canvas; assistant turns in subtly elevated L3 bubbles with a 1px `--stroke` and a left accent ribbon that glows while AI is active.
+        - *Composer (sticky, glass L3):* multiline auto-grow input, `@`-mention + `/`-slash triggers, attachment tray, model/mode quick-switch, Send / Stop.
+    - **Message anatomy:**
+        - Streamed markdown with syntax-highlighted code blocks (JetBrains Mono); per-block **Copy**, **Apply** (→ Smart Apply diff), and **Insert at cursor**.
+        - Inline citation chips `file:line` that jump to code on click and highlight the range.
+        - Collapsible *thinking* / tool-call trace showing tool name, args, and result preview.
+        - Per-message hover toolbar: copy, edit & resend, branch from here, delete, pin to memory.
+    - **Composer powers:**
+        - `@` context picker: files, folders, symbols, docs, Git diff, terminal output, problems, whole-workspace.
+        - `/` slash commands: `/explain`, `/fix`, `/tests`, `/docs`, `/refactor`, `/review`, `/commit-msg`, `/optimize`.
+        - Drag-and-drop files / images / screenshots into the composer; paste image → multimodal.
+        - Attachment-tray chips show attached context with remove + token cost.
+        - Send variants: **Enter** send · **Shift+Enter** newline · **Ctrl+Enter** send-as-Agent.
+    - **Inline mode morphing:** switch Chat ↔ Edit ↔ Agent without leaving the surface; in Agent mode the composer grows a goal field and a plan preview, with a 220ms crossfade.
+    - **States:** Empty (suggested prompts + recent chats) · Idle · Streaming (stop visible, accent glow) · Tool-calling ("Reading files…") · Awaiting Apply · Error/Retry · Rate-limited (switch-model hint) · Context-overflow (compression notice).
+    - **Keyboard:** Ctrl+L focus chat · ↑ edit last message · Esc stop/blur · Ctrl+Enter run as agent · Ctrl+/ slash menu.
+    - **Animations:** 60fps token streaming with no reflow, message rise+fade (220ms), citation hover lift, Apply success ripple, accent-grad breathing on the active AI ribbon, and smart auto-scroll that pauses when the user scrolls up.
+- **6.6 Agent Panel (Agent/Autonomous)**
+    - **Components:** Goal input, mode chips, live Task Graph, step cards, thinking stream, tool-call log, checkpoint markers, control bar, approval prompts, run summary.
+    - **Interactions:** Approve/deny commands; expand step diffs; rollback; edit plan; ask for clarification.
+    - **States:** Planning · Awaiting approval · Executing · Verifying · Blocked · Succeeded · Failed · Rolled back.
+    - **Animations:** Task graph nodes light sequentially, thinking shimmer, checkpoint pulse, state sweep.
+- **6.7–6.15 Operational screens**
+    - **6.7 Terminal Panel** — shell tabs (PowerShell/CMD/Git Bash/WSL), splits, profiles, search, link detection, agent-command badges.
+    - **6.8 Settings Screen** — category nav + searchable settings detail, scope toggle (User/Workspace), raw JSON editor.
+    - **6.9 Profile Screen** — avatar, plan badge, sign-out, providers count, usage snapshot, danger zone.
+    - **6.10 Marketplace Screen** — search, filters, featured carousel, result grid, detail drawer, install/update/uninstall.
+    - **6.11 Extensions Screen** — installed list, enable/disable, update-all, uninstall, dependency warnings.
+    - **6.12 Model Management** — provider list, masked key fields, add/edit/delete/test, discover models, model table, param drawer.
+    - **6.13 Endpoint Management** — endpoint list, form (name, base URL, key, headers, model), connection/health/latency/rate-limit diagnostics.
+    - **6.14 Billing Screen** — plan card, usage-by-provider table, token/cost charts, budget caps, invoices.
+    - **6.15 Workspace Management** — recent/pinned workspaces, open/clone, per-workspace overrides, trust toggle.
+- **6.16–6.25 Navigation & status screens**
+    - **6.16 Command Palette** (Ctrl+Shift+P) — fuzzy input, ranked commands, mode prefixes (>, @, :, ?).
+    - **6.17 Quick Open** (Ctrl+P) — fuzzy file input, recent files, hover preview.
+    - **6.18 Global Search** (Ctrl+Shift+F) — text + semantic toggle, regex, globs, results tree, replace.
+    - **6.19 File Explorer** — virtualized tree, Git status colors, context menu, inline rename, drag-drop.
+    - **6.20 Git Panel** — branch selector, staged/unstaged, AI commit message, graph/history tabs, conflict resolver.
+    - **6.21 Problems Panel** — severity filter chips, grouped-by-file, "Fix with AI", quick-fix lightbulb.
+    - **6.22 Output Panel** — channel dropdown (LSP/tasks/extensions/agent/indexer), search, clear, word-wrap.
+    - **6.23 Activity Bar** — Explorer/Search/Git/Run/Extensions/Memory/Agents icons, badges, profile, settings.
+    - **6.24 Status Bar** — branch/sync, diagnostics counts, language, encoding, line:col, model chip, agent status, indexing progress.
+    - **6.25 Notification Center** — toast stack, action buttons, history drawer, DND, agent approval prompts.
+- **6.26–6.31 AI & Agent dashboards**
+    - **6.26 AI Memory Center** — layer tabs, memory list (content/source/scope/pin/expiry), knowledge-graph visualizer, search, import/export, "forget".
+    - **6.27 AI Usage Dashboard** — KPI cards (tokens/cost/requests/latency), time-series, by-model/by-mode, budget gauge.
+    - **6.28 Agent Monitoring Dashboard** — active runs grid, historical table, success-rate chart, resource meter.
+    - **6.29 Agent Task Queue** — queue list (priority/status/ETA), drag-reorder, dependencies, concurrency control.
+    - **6.30 Agent Logs** — filter by level/tool/step, structured entries, expandable payloads, diff viewers, export.
+    - **6.31 Agent Timeline** — chronological steps & checkpoints, branch points (retries), jump-to-log, rollback.
+
+---
+
+## 7. UX Specification
+
+### 7.1 UX Principles
+
+- **AI is ambient, not modal** — invoke from anywhere (Ctrl+K, Ctrl+L, palette, right-click) without losing place.
+- **Always reversible** — every AI/agent change is a reviewable diff with accept/reject and checkpoint rollback.
+- **Progressive disclosure** — simple by default; depth on demand.
+- **Zero surprise** — destructive actions confirm; agents ask before risky commands.
+- **Keyboard-first** — every action reachable via palette/shortcut.
+- **Latency honesty** — always show streaming/progress; never a frozen UI.
+
+### 7.2 Primary User Flows
+
+- **First-Run → Workspace:** Installer → dependency checks → launch → Splash → Login (Google) → Firebase auth → profile created → First-Launch Setup → Open/Clone folder → Workspace (background indexing).
+- **Inline Edit (Ctrl+K):** Select → Ctrl+K → instruction → streamed diff → preview → accept/reject → applied + checkpoint.
+- **Chat with Codebase (Ctrl+L):** Open Chat → @-mention → ask → streamed answer w/ citations → Apply → Smart Apply.
+- **Composer Multi-File:** Describe → file plan → review/edit → generate → multi-file diff → per-file accept/reject → build/tests.
+- **Autonomous Task:** Goal + Autonomous mode → task graph → approve → execute w/ self-verification → approvals → summary + diffs → accept/rollback.
+
+### 7.3 Keybinding Map (defaults, remappable)
+
+| Action | Shortcut |
+| --- | --- |
+| Command Palette | Ctrl+Shift+P |
+| Quick Open | Ctrl+P |
+| Global Search | Ctrl+Shift+F |
+| Inline Edit | Ctrl+K |
+| Chat | Ctrl+L |
+| Agent Panel | Ctrl+I |
+| Toggle Side Panel | Ctrl+B |
+| Toggle Bottom Dock | Ctrl+J |
+| New Terminal | Ctrl+` |
+| Accept Suggestion | Tab |
+| Go to Definition | F12 |
+| Rename Symbol | F2 |
+| Save | Ctrl+S |
+
+### 7.4 Edge States
+
+- **Empty:** Welcome screen with open/clone CTAs, recent workspaces, tips.
+- **Loading:** Skeletons + progress; never spinners-only for > 1s tasks.
+- **Error:** Human-readable message + cause + recovery action.
+- **Offline:** Local editing works; AI offline banner; cached config.
+- **Rate-limited:** Backoff notice + switch-model suggestion.
+- **Reduced motion:** Animations degrade to fades/instant.
+
+---
+
+## 8. Database Design
+
+CLICKER uses a hybrid persistence model: cloud (Firebase) for identity, sync-able config, and usage; local (SQLite + on-disk vector store + encrypted vault) for code intelligence, memory, and secrets. **Source code is never sent to Firebase.**
+
+### 8.1 Storage Topology
+
+| Store | Tech | Holds |
+| --- | --- | --- |
+| Cloud Identity/Config | Firebase Auth + Realtime DB | Profile, preferences, model configs (no secrets), usage, billing, sync state |
+| Local Relational | SQLite (better-sqlite3) | Workspace index, symbols, files metadata, sessions, memory items, agent runs, logs |
+| Local Vector | Embedded HNSW / LanceDB | Code & doc embeddings for semantic search/RAG |
+| Local Graph | SQLite adjacency / KuzuDB (optional) | Knowledge graph nodes/edges |
+| Secret Vault | DPAPI + AES-256-GCM file | API keys, OAuth tokens, endpoint secrets |
+| Cache | Disk + LRU memory | Embeddings cache, model discovery, LSP artifacts |
+
+### 8.2 Local SQLite Schema (core tables)
+
+```sql
+-- Workspaces & files
+CREATE TABLE workspaces (
+  id TEXT PRIMARY KEY, root_path TEXT NOT NULL, name TEXT,
+  trust_level TEXT CHECK(trust_level IN ('trusted','restricted')) DEFAULT 'restricted',
+  last_opened INTEGER, index_version INTEGER DEFAULT 0
+);
+CREATE TABLE files (
+  id TEXT PRIMARY KEY, workspace_id TEXT REFERENCES workspaces(id),
+  rel_path TEXT NOT NULL, lang TEXT, size INTEGER, hash TEXT,
+  mtime INTEGER, indexed_at INTEGER, UNIQUE(workspace_id, rel_path)
+);
+CREATE TABLE symbols (
+  id TEXT PRIMARY KEY, file_id TEXT REFERENCES files(id),
+  name TEXT, kind TEXT, range_start INTEGER, range_end INTEGER,
+  signature TEXT, parent_id TEXT
+);
+CREATE TABLE chunks (
+  id TEXT PRIMARY KEY, file_id TEXT REFERENCES files(id),
+  start_line INTEGER, end_line INTEGER, token_count INTEGER,
+  embedding_id TEXT, content_hash TEXT
+);
+
+-- Memory
+CREATE TABLE memory_items (
+  id TEXT PRIMARY KEY, layer TEXT CHECK(layer IN
+    ('session','workspace','project','user','agent','longterm')),
+  scope_id TEXT, kind TEXT, content TEXT, source TEXT,
+  pinned INTEGER DEFAULT 0, relevance REAL, created_at INTEGER,
+  expires_at INTEGER, embedding_id TEXT
+);
+CREATE TABLE kg_nodes (id TEXT PRIMARY KEY, type TEXT, label TEXT, ref TEXT, meta JSON);
+CREATE TABLE kg_edges (id TEXT PRIMARY KEY, src TEXT, dst TEXT, rel TEXT, weight REAL);
+
+-- AI/Agent runtime
+CREATE TABLE chat_sessions (id TEXT PRIMARY KEY, workspace_id TEXT, mode TEXT, title TEXT, created_at INTEGER);
+CREATE TABLE chat_messages (id TEXT PRIMARY KEY, session_id TEXT, role TEXT, content TEXT, tokens INTEGER, model TEXT, created_at INTEGER);
+CREATE TABLE agent_runs (
+  id TEXT PRIMARY KEY, workspace_id TEXT, mode TEXT, goal TEXT,
+  status TEXT, model TEXT, started_at INTEGER, ended_at INTEGER,
+  files_changed INTEGER, tokens INTEGER, cost REAL
+);
+CREATE TABLE agent_steps (
+  id TEXT PRIMARY KEY, run_id TEXT REFERENCES agent_runs(id),
+  idx INTEGER, tool TEXT, args JSON, result JSON, status TEXT,
+  checkpoint_id TEXT, started_at INTEGER, ended_at INTEGER
+);
+CREATE TABLE checkpoints (id TEXT PRIMARY KEY, run_id TEXT, label TEXT, snapshot_ref TEXT, created_at INTEGER);
+CREATE TABLE usage_events (id TEXT PRIMARY KEY, provider TEXT, model TEXT, mode TEXT, prompt_tokens INTEGER, completion_tokens INTEGER, cost REAL, latency_ms INTEGER, at INTEGER);
+```
+
+### 8.3 Indexing & Integrity
+
+- Incremental indexing keyed on file hash + mtime; only changed chunks re-embedded.
+- WAL mode for SQLite; periodic VACUUM; schema migrations via versioned migration runner.
+- Vector store entries reference `chunks.embedding_id`; orphan GC on file delete.
+
+### 8.4 Data Lifecycle & Retention
+
+- Session memory cleared on app close (configurable persist).
+- Logs/usage: rolling retention (default 90 days), exportable.
+- Checkpoints retained per run; pruned by count/age policy.
+- "Forget" and "delete local data" fully purge SQLite + vectors + vault entries.
+
+---
+
+## 9. Firebase Design
+
+<aside>
+🔐
+
+**Security note:** The Firebase Web `apiKey` is an app identifier, not a secret — it is safe to ship in the client. Real protection comes from Auth restrictions, Realtime Database Security Rules, App Check, and authorized domains. **Rotate any key that was ever pasted into a shared document, and never commit real secrets to docs or source.**
+
+</aside>
+
+### 9.1 Services Used
+
+| Service | Use |
+| --- | --- |
+| Firebase Auth | Google Sign-In only; ID/refresh tokens |
+| Realtime Database | Profiles, preferences, model configs (no secrets), usage, billing, sync |
+| App Check | Attest legitimate app instances (custom provider for desktop) |
+| Cloud Functions (optional) | Usage aggregation, billing webhooks, marketplace registry proxy |
+| Cloud Storage | Avatars, exported reports, extension assets (not source code) |
+
+### 9.2 Desktop Integration Architecture
+
+- Auth + DB access run in the main process (Node) behind a typed IPC bridge; renderer never holds raw secrets.
+- OAuth via system browser with loopback redirect (PKCE) → exchange for Firebase credential → `signInWithCredential`.
+- Realtime listeners proxied to renderer through IPC with debounced snapshots.
+- Offline: Firebase SDK persistence enabled; local-first with reconnection sync.
+- Token lifecycle handled in main: silent refresh, secure storage in vault, revoke on sign-out.
+
+### 9.3 Hardening Checklist
+
+- [ ]  Restrict API key (HTTP referrers / app restrictions) in Google Cloud.
+- [ ]  Enforce App Check on RTDB & Functions.
+- [ ]  Lock authorized domains + loopback.
+- [ ]  RTDB rules deny-by-default; per-UID read/write only.
+- [ ]  No source code, file contents, or API keys ever written to Firebase.
+- [ ]  Rotate any key that appeared in a shared document.
+
+---
+
+## 10. Realtime Database Structure
+
+### 10.1 Tree Layout
+
+```
+clicker-rtdb/
+├─ users/$uid/
+│  ├─ profile/        { displayName, email, photoURL, createdAt, lastLogin, plan }
+│  ├─ preferences/    { theme, fontSize, keymap, telemetryOptIn, defaultModelId, perModeRouting }
+│  ├─ providers/$providerId/  { name, type, enabled, hasKey:true, models:{...}, defaults:{...} }   // NO raw keys
+│  ├─ endpoints/$endpointId/  { providerName, baseUrl, modelName, headersMeta, hasKey:true, health }  // NO raw keys
+│  ├─ workspaces/$wsId/       { name, rootPathHash, lastOpened, overrides }
+│  ├─ usage/$yyyymm/$day/     { tokens, cost, requests, byModel:{...}, byMode:{...} }
+│  ├─ billing/        { plan, budgetCaps, alerts, invoicesRef }
+│  └─ sync/           { lastSyncAt, deviceIds:{...}, schemaVersion }
+├─ marketplace/        { extensions/$extId: { name, publisher, version, rating, installs, manifestRef } }  // read-only
+└─ meta/               { minClientVersion, featureFlags, announcements }
+```
+
+### 10.2 Security Rules (illustrative)
+
+```json
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "providers": { "$pid": { ".validate": "!newData.hasChild('apiKey')" } },
+        "endpoints": { "$eid": { ".validate": "!newData.hasChild('apiKey')" } }
+      }
+    },
+    "marketplace": { ".read": "auth != null", ".write": false },
+    "meta": { ".read": "auth != null", ".write": false }
+  }
+}
+```
+
+### 10.3 Sync Strategy
+
+- Source of truth: preferences/providers config in RTDB; mirrored to local cache.
+- Conflict resolution: last-write-wins per leaf with `updatedAt`; device IDs tracked.
+- Secrets: only `hasKey:true` flags sync; actual keys live in the local vault per device.
+- Usage: append-style per day; aggregated by Cloud Function.
+
+---
+
+## 11. Authentication Design
+
+### 11.1 Supported Method
+
+**Google Sign-In only.** No email/password, phone, or anonymous auth (disabled in Firebase console).
+
+### 11.2 First-Install → Workspace Flow
+
+```mermaid
+flowchart TD
+  A["Installer Wizard"] --> B["Dependency & runtime checks"]
+  B --> C["Install runtimes / shortcuts"]
+  C --> D["Launch app"]
+  D --> E["Splash (boot + session restore)"]
+  E --> F{"Valid session?"}
+  F -- "Yes" --> K["Workspace"]
+  F -- "No" --> G["Login screen"]
+  G --> H["Continue with Google (PKCE, system browser)"]
+  H --> I["Firebase signInWithCredential"]
+  I --> J["Create/Update profile in RTDB"]
+  J --> L["First-Launch Setup"]
+  L --> K
+```
+
+### 11.3 Token Lifecycle
+
+- ID + refresh tokens stored in encrypted vault (main process).
+- Silent refresh on launch and before expiry; on failure → re-auth prompt.
+- Sign-out: revoke + clear vault tokens + clear session caches.
+- Revocation/expired-elsewhere: detected via refresh failure → forced re-login.
+
+### 11.4 Auth States & Edge Cases
+
+| State | Behavior |
+| --- | --- |
+| First login | Create profile + defaults → First-Launch Setup |
+| Returning, valid token | Silent → straight to Workspace |
+| Expired token | Silent refresh; if fails → Login |
+| Revoked/Suspended | Force sign-out + message |
+| Offline | Use cached session; AI offline banner |
+| OAuth cancelled/blocked | Return to Login with actionable error |
+
+---
+
+## 12. AI Architecture
+
+### 12.1 Layered AI Stack
+
+```mermaid
+flowchart TB
+  UI["AI Surfaces: Chat / Edit / Composer / Agent"] --> ORCH["AI Orchestrator"]
+  ORCH --> CTX["Context Engine"]
+  ORCH --> ROUTER["Model Router"]
+  CTX --> IDX["Index + Embeddings"]
+  CTX --> MEM["Memory System"]
+  CTX --> RANK["Context Ranking + Compression"]
+  ROUTER --> PROV["Provider Adapters (11 + custom)"]
+  PROV --> NET["Streaming Transport (SSE/HTTP2)"]
+  ORCH --> TOOLS["Tool Runtime (FS, Terminal, Git, Build)"]
+  ORCH --> DIFF["Smart Apply / Smart Diff Engine"]
+```
+
+### 12.2 Context Engine
+
+- **Repository understanding:** AST parsing (tree-sitter), symbol graph, import/dependency graph, folder summarization.
+- **Workspace understanding:** open files, recent edits, cursor focus, diagnostics, terminal output, Git state.
+- **Retrieval:** hybrid (BM25 keyword + vector semantic) over chunked code/docs; rerank by recency, cursor proximity, dependency distance.
+- **Context compression:** map-reduce summarization, signature extraction, redundant-chunk dedup, hierarchical cached summaries.
+- **Context ranking:** `score = w1·semantic + w2·lexical + w3·recency + w4·graphProximity + w5·pinned`; budgeted to model window.
+
+### 12.3 Model Router
+
+- Per-mode routing (fast model for inline, strong model for Composer/Architect).
+- Fallback chains on rate-limit/error; cost/latency-aware selection; streaming negotiation.
+- Reasoning-level mapping to provider-specific params; tool-calling capability detection.
+
+### 12.4 Competitive Feature Parity + Improvements
+
+| Feature | Behavior | Clicker improvement |
+| --- | --- | --- |
+| AI Chat | Codebase-aware conversation w/ citations | Multi-mode, knowledge-graph context, cost meter |
+| AI Composer | Multi-file generation | Editable plan graph before generation |
+| Inline Edit | Ctrl+K transform of selection | Streaming inline diff, multi-cursor edits |
+| Agent Mode | Tool-using autonomous edits | Verifiable task graph + checkpoints |
+| Repository Understanding | Whole-repo context | Native indexer for 10M+ LOC |
+| Smart Apply | Apply AI code precisely | AST-aware merge, conflict-safe |
+| Smart Diff | Minimal diffs | Semantic diff, intent-grouped hunks |
+| Semantic Search | Meaning-based search | Unified text+semantic toggle |
+| AI Suggestions | Ghost-text completions | Sub-90ms local, context-primed |
+
+### 12.5 Smart Apply / Smart Diff Engine
+
+- LLM proposes edits as targeted hunks or full-file; engine computes semantic (AST-aware) diff and renders minimal hunks.
+- Conflict detection vs. concurrent user edits; 3-way merge fallback.
+- Every apply creates a checkpoint; reject restores instantly.
+
+---
+
+## 13. Agent Architecture
+
+### 13.1 Multi-Agent Orchestration
+
+```mermaid
+flowchart TB
+  GOAL["User Goal + Mode"] --> PLANNER["Planner Agent"]
+  PLANNER --> GRAPH["Task Graph (DAG)"]
+  GRAPH --> EXEC["Executor Agent(s)"]
+  EXEC --> TOOLS["Tool Runtime"]
+  EXEC --> VERIFY["Verifier Agent (build/test/lint)"]
+  VERIFY -- "fail" --> REPAIR["Repair loop"]
+  REPAIR --> EXEC
+  VERIFY -- "pass" --> SUMM["Summarizer + Diff Report"]
+  EXEC --> GATE["Approval Gate (risky cmds)"]
+  GATE --> TOOLS
+  EXEC --> CKPT["Checkpoint Manager"]
+```
+
+### 13.2 Agent Capabilities (Tools)
+
+| Tool | Description | Safety |
+| --- | --- | --- |
+| read_file | Read file/range | Workspace-scoped |
+| create_file | Create new file | Checkpoint + diff |
+| edit_file | Apply hunk edits | Smart Apply + checkpoint |
+| delete_file / rename_file | Remove/rename | Confirmation + checkpoint |
+| run_command | Terminal exec | Sandbox + approval for risky |
+| search | Text/semantic search | Read-only |
+| build / test / lint | Run project tasks | Captured output to verifier |
+| git_op | Branch/commit/etc. | Confirmation for push/force |
+| architect | Generate architecture/docs | Produces artifacts/diagrams |
+
+### 13.3 Agent Modes (full set)
+
+| Mode | Purpose | Autonomy |
+| --- | --- | --- |
+| Chat | Q&A, explanations | None (read-only) |
+| Edit | Targeted single/selection edits | Low |
+| Agent | Multi-step tool-using edits w/ approvals | Medium |
+| Autonomous | End-to-end task w/ self-verification | High (gated) |
+| Planning | Produce/refine task graph only | None until approved |
+| Research | Web + codebase investigation, reports | Read-only |
+| Debug | Reproduce, localize, fix, verify | Medium-High |
+| Refactor | Behavior-preserving restructuring | Medium-High |
+| Architect | System design, diagrams, scaffolds | Medium |
+| Document | Generate/update docs & comments | Medium |
+| Testing | Generate/run tests, raise coverage | Medium-High |
+| Deployment | Build, package, release scripts | High (gated) |
+| Review | PR review, risk flags, suggested changes | Read-only |
+
+### 13.4 Safety & Control Model
+
+- **Permission tiers:** read-only → edit-with-review → autonomous-with-approvals → full-auto (explicit opt-in per workspace).
+- **Command confirmation:** allow/deny lists + heuristic risk scoring (rm, force-push, network, system).
+- **Sandboxing:** workspace-jailed FS, env scrubbing, optional network gating, resource/time limits.
+- **Kill switch:** global stop halts all agents and reverts in-flight uncommitted edits.
+
+---
+
+## 14. Memory Architecture
+
+### 14.1 Memory Layers
+
+| Layer | Scope | Lifetime | Examples |
+| --- | --- | --- | --- |
+| Session | Current chat/agent run | Until close (configurable) | Active task state, recent turns |
+| Workspace | Open folder | Persistent per workspace | Build commands, conventions, hotspots |
+| Project | Logical project | Persistent | Architecture decisions, style guide |
+| User | Signed-in user | Persistent (synced meta) | Preferences, coding style |
+| Agent | Agent learned behavior | Persistent | Successful strategies, tool tips |
+| Long-Term | Cross-project knowledge | Persistent | Reusable patterns, libraries used |
+
+### 14.2 Context Assembly Pipeline
+
+```mermaid
+flowchart LR
+  Q["Query / Goal"] --> R["Retrieve (index + memory + KG)"]
+  R --> S["Score & Rank"]
+  S --> C["Compress / Summarize"]
+  C --> B["Budget to model window"]
+  B --> P["Assembled Prompt"]
+```
+
+---
+
+## 15. Installer Architecture
+
+### 15.1 Technology
+
+- Primary: **MSIX** (clean install/uninstall, auto-update) + a bootstrapper EXE (WiX Burn / Inno) for dependency provisioning and custom wizard UX.
+- Code-signed (EV cert) with SmartScreen reputation; delta auto-updates via Squirrel/electron-updater channel.
+
+### 15.2 Installer Flow
+
+```mermaid
+flowchart TD
+  S["Welcome"] --> L["License / EULA"]
+  L --> P["Install Location & Options"]
+  P --> D["Dependency & Runtime Checks"]
+  D --> DI["Install missing runtimes (Node, VC++, WebView2, Git optional)"]
+  DI --> SH["Shortcuts: Desktop + Start Menu"]
+  SH --> AU["Auto-Update Setup"]
+  AU --> INST["Copy files / register MSIX"]
+  INST --> FIN["Finish + Launch"]
+```
+
+### 15.3 Maintenance Modes
+
+- **Repair:** re-validate files/registry, reinstall missing runtimes, reset corrupt config (keeps user data).
+- **Recovery Mode:** safe-boot with extensions/agents disabled; offered from Splash on crash-loop.
+- **Version Migration:** detect older install, migrate settings/DB schema, back up prior data.
+- **Uninstall:** clean MSIX removal; prompt to keep or purge user data, vault, index.
+
+---
+
+## 16. API Architecture
+
+### 16.1 Provider Adapter Layer
+
+A unified `ProviderAdapter` interface normalizes 11 providers + custom endpoints to a common contract: `chat()`, `stream()`, `listModels()`, `embeddings()`, `health()`, `capabilities()`.
+
+| Provider | Protocol | Discovery |
+| --- | --- | --- |
+| OpenAI | OpenAI REST/SSE | /v1/models |
+| Anthropic | Messages API/SSE | /v1/models |
+| Google Gemini | Generative Language API | models.list |
+| DeepSeek / Qwen / Mistral | OpenAI-compatible | /v1/models |
+| OpenRouter | OpenAI-compatible | /api/v1/models |
+| Groq / Together AI | OpenAI-compatible | /v1/models |
+| xAI | OpenAI-compatible | /v1/models |
+| Perplexity | OpenAI-compatible | static/list |
+| Custom | User-defined base + headers | Auto-probe (/models, /v1/models) |
+
+### 16.2 Request Pipeline
+
+Build request → inject key from vault (main process) → apply per-model params → stream tokens via SSE → tool-call parsing → usage accounting → retry/backoff/fallback → cost meter update.
+
+- **Resilience:** exponential backoff, circuit breaker per provider, automatic fallback chain, timeout + cancellation tokens.
+- **Observability:** per-request log (latency, tokens, cost, status) into `usage_events`.
+
+### 16.3 Internal IPC API (main ↔ renderer)
+
+Typed channels: `auth.*`, `db.*`, `fs.*`, `terminal.*`, `git.*`, `ai.*`, `agent.*`, `vault.*`, `index.*`. All secret-touching calls execute in main; renderer receives sanitized results only.
+
+---
+
+## 17. Settings Architecture
+
+**Scopes & precedence:** Default → User → Workspace → Folder. Settings stored as JSON; UI is a typed schema renderer with search.
+
+| Category | Representative Settings |
+| --- | --- |
+| General | Language, startup behavior, telemetry opt-in, update channel |
+| Editor | Font, size, tab width, format-on-save, ghost-text, minimap |
+| Theme | Clicker Noir variants, accent, motion, reduced-motion |
+| AI & Models | Default model, per-mode routing, temperature, max tokens, reasoning, streaming |
+| Endpoints | Custom endpoints, headers, discovery cadence |
+| Agents | Autonomy tier, approval policy, concurrency, sandbox rules |
+| Memory | Layer persistence, retention, auto-extract toggles |
+| Terminal | Default shell, profiles, persistence, font |
+| Git | Auto-fetch, commit-signing, AI commit messages |
+| Keybindings | Remap, presets (VS Code/Vim) |
+| Privacy & Security | Vault, data location, code-sharing policy |
+| Advanced/JSON | Raw settings.json editor |
+
+---
+
+## 18. Extension Architecture
+
+- Extensions run in a sandboxed extension host (separate Node process) with a capability-scoped API.
+- Manifest declares contributions + permissions; user approves on install.
+
+| Action | Flow |
+| --- | --- |
+| Search | Query marketplace registry; rank by relevance/installs/rating |
+| Install | Download signed package → verify signature → permission review → activate |
+| Update | Version check → delta download → reload host |
+| Remove | Deactivate → cleanup state → unregister contributions |
+| Publish | CLI/portal → manifest validation → signing → review → listing |
+
+---
+
+## 19. Security Architecture
+
+### 19.1 Credential Vault
+
+Secrets encrypted with AES-256-GCM; the data-encryption key is wrapped by Windows DPAPI (per-user) and optionally protected by Windows Hello. Stored outside source tree; never synced to Firebase.
+
+### 19.2 Threat Model & Controls
+
+| Risk | Control |
+| --- | --- |
+| Key theft | Encrypted vault, main-process-only access, memory zeroization |
+| Malicious agent commands | Command confirmation, allow/deny lists, risk scoring, sandbox |
+| Out-of-workspace writes | Workspace isolation/jail, path canonicalization checks |
+| Untrusted folders | Restricted trust mode (no auto-run tasks/agents) |
+| Supply chain (extensions) | Signature verification, permission prompts, sandboxed host |
+| Renderer compromise | contextIsolation, no nodeIntegration, strict CSP, IPC allowlist |
+| Data exfiltration | Source code never uploaded; network gating in autonomous mode |
+
+---
+
+## 20. Complete Development Roadmap
+
+Expanded into **14 phases** with explicit Definition of Done (DoD) gates. Phases overlap intentionally across parallel workstreams.
+
+| Phase | Duration | Outcome | Definition of Done |
+| --- | --- | --- | --- |
+| Phase 0 — Foundations | Weeks 1–4 | Electron+React+TS shell, build/CI, signing, crash reporting, design system (Clicker Noir) | App boots to empty shell; CI green; signed dev build; telemetry skeleton |
+| Phase 1 — Core Editor | Weeks 5–10 | Monaco, tabs/splits, LSP, file explorer, Quick Open, command palette | Open folder, edit, LSP hover/def/rename, palette/quick-open functional |
+| Phase 2 — Auth + Cloud | Weeks 9–12 | Google Sign-In, profile, RTDB sync, settings, vault | Sign-in → profile → workspace; settings sync; vault stores tokens |
+| Phase 3 — Tooling | Weeks 11–16 | Terminal (PS/CMD/Git Bash/WSL), full Git, Problems/Output | Multi-shell terminal; commit/push/pull/merge/rebase; conflict UI |
+| Phase 4 — Indexing & Context | Weeks 15–20 | Native Rust indexer, embeddings, semantic search, context engine | Index 1M+ files; hybrid search live; context assembly under budget |
+| Phase 5 — AI Surfaces | Weeks 19–26 | Chat, Inline Edit, Composer, Smart Apply/Diff, model+endpoint mgmt | Chat w/ citations; Ctrl+K inline diff; multi-file Composer; 11 providers + custom |
+| Phase 6 — Agents Core | Weeks 25–32 | Agent/Autonomous/Planning, task graph, checkpoints, approval gate | Autonomous build-fix task to green; checkpoints + rollback; risky-cmd gate |
+| Phase 7 — Agent Ops | Weeks 31–36 | Monitoring dashboard, task queue, logs, timeline, parallel sub-agents | Live monitoring; queue w/ dependencies; structured audit logs |
+| Phase 8 — Memory & KG | Weeks 35–40 | 6-layer memory, knowledge graph, memory center | Persistent conventions surfaced in context; KG visualizer; forget/export |
+| Phase 9 — Debugger & Testing | Weeks 39–43 | DAP debugger, test explorer, AI-generated tests, coverage | Breakpoints/step/watch; run tests; agent raises coverage |
+| Phase 10 — Extensions & Marketplace | Weeks 42–47 | Extension host, marketplace, publish pipeline | Install/update/remove/rate; signed publish flow |
+| Phase 11 — Installer & Hardening | Weeks 46–50 | MSIX+bootstrapper, repair/recovery/migration, auto-update, security audit | Signed installer; repair/recovery; auto-update w/ rollback; audit pass |
+| Phase 12 — Perf & Scale | Weeks 49–53 | 10M LOC perf, memory tuning, V8 snapshots, GPU compositing | All NFR targets met on benchmark hardware |
+| Phase 13 — Billing & Telemetry | Weeks 52–55 | Usage dashboard, budget caps, billing, opt-in telemetry | Cost meter accurate; budget alerts; invoices |
+| Phase 14 — Beta → GA | Weeks 54–58 | Closed beta, bug burn-down, GA release | Crash-free ≥ 99.7%; D30 ≥ 55% in beta cohort; public release |
+
+### 20.1 Parallel Workstreams
+
+Platform/Shell · Editor/LSP · AI/Context · Agents · Cloud/Auth · Tooling (Terminal/Git) · Debugger/Testing · Extensions · Installer · Design · QA/Perf/Security.
+
+---
+
+## 21. Folder Structure
+
+```
+clicker-ide/
+├─ apps/
+│  └─ desktop/
+│     ├─ src/
+│     │  ├─ main/                # Electron main process
+│     │  │  ├─ auth/             # Firebase Google OAuth, token mgmt
+│     │  │  ├─ vault/            # DPAPI + AES-256-GCM secret store
+│     │  │  ├─ db/               # SQLite, migrations
+│     │  │  ├─ index/            # indexer + embeddings sidecar bridge
+│     │  │  ├─ terminal/         # pty, shells, profiles
+│     │  │  ├─ git/              # git operations
+│     │  │  ├─ ai/               # provider adapters, router, streaming
+│     │  │  ├─ agent/            # planner, executor, verifier, checkpoints
+│     │  │  ├─ ipc/              # typed IPC bridge
+│     │  │  └─ updater/          # auto-update
+│     │  ├─ preload/             # contextBridge APIs
+│     │  └─ renderer/            # React app
+│     │     ├─ app/              # shell, layout, routing
+│     │     ├─ features/         # editor, chat, agent, terminal, git, search, memory...
+│     │     ├─ components/       # design-system primitives
+│     │     ├─ state/            # stores (zustand/redux)
+│     │     ├─ theme/            # Clicker Noir tokens
+│     │     └─ hooks/
+│     └─ resources/               # icons, installer assets
+├─ packages/
+│  ├─ core-indexer/            # Rust/native indexing + embeddings
+│  ├─ ai-sdk/                  # provider-agnostic AI client
+│  ├─ agent-runtime/           # tool runtime, orchestration
+│  ├─ memory/                  # layered memory + knowledge graph
+│  ├─ extension-host/          # sandboxed extension API
+│  └─ shared/                  # types, utils, schema
+├─ installer/                  # WiX/NSIS bootstrapper + MSIX
+├─ functions/                  # Firebase Cloud Functions (optional)
+├─ e2e/                        # Playwright/Spectron tests
+└─ docs/                       # this PRD + ADRs
+```
+
+---
+
+## 22. Feature Priority Matrix
+
+| Feature | Impact | Effort | Priority |
+| --- | --- | --- | --- |
+| Monaco editor + LSP | High | Med | P0 |
+| Google Sign-In + profile | High | Low | P0 |
+| Indexing + semantic search | High | High | P0 |
+| Chat + Inline Edit | High | Med | P0 |
+| Composer + Smart Apply/Diff | High | High | P0 |
+| Model + endpoint management | High | Med | P0 |
+| Agent + Autonomous modes | High | High | P0 |
+| Terminal + Git suite | High | Med | P0 |
+| Credential vault + security | High | Med | P0 |
+| Installer + auto-update | High | Med | P0 |
+| Memory + knowledge graph | High | High | P1 |
+| Debugger + test explorer | High | Med | P1 |
+| Agent monitoring/timeline/logs | Med | Med | P1 |
+| Extensions + marketplace | Med | High | P1 |
+| Billing + usage dashboard | Med | Med | P1 |
+| Themes/marketplace polish | Low | Med | P2 |
+
+---
+
+## 23. Milestones
+
+| Milestone | Target | Definition of Done |
+| --- | --- | --- |
+| M1 — Editor Alpha | Week 10 | Open folder, edit, LSP, palette/quick-open working |
+| M2 — Auth + Cloud | Week 12 | Google Sign-In → profile → workspace, settings sync |
+| M3 — Tooling Complete | Week 16 | Terminal + full Git + Problems/Output |
+| M4 — Context Engine | Week 20 | Index 1M+ files, semantic search live |
+| M5 — AI GA-ready | Week 26 | Chat/Inline/Composer + Smart Apply + multi-model |
+| M6 — Agents Beta | Week 34 | Autonomous task with checkpoints + monitoring |
+| M7 — Memory + Debugger | Week 43 | 6-layer memory + DAP debugger + test explorer |
+| M8 — Extensions + Installer | Week 50 | Marketplace + signed installer + security audit pass |
+| M9 — GA | Week 58 | Perf targets met, billing live, public release |
+
+---
+
+## 24. Risks
+
+| Risk | Likelihood | Impact | Mitigation |
+| --- | --- | --- | --- |
+| 10M LOC indexing perf | Med | High | Native sidecar, incremental + background indexing, sharding |
+| Electron memory footprint | Med | Med | Process isolation, lazy hydration, V8 snapshots, dispose unused panels |
+| Provider API churn | High | Med | Adapter abstraction, capability detection, contract tests |
+| Agent doing harm | Med | High | Sandbox, approvals, checkpoints, kill switch |
+| Secret leakage | Low | High | Vault, main-process isolation, no-secret sync rules |
+| Firebase rules misconfig | Med | High | Deny-by-default rules, App Check, automated rules tests |
+| SmartScreen/AV flags | Med | Med | EV signing, reputation building, packaging best practices |
+| Scope creep | High | Med | Priority matrix, phased milestones, strict P0 gating |
+
+---
+
+## 25. Future Expansion Plans
+
+- **Cross-platform:** macOS and Linux builds.
+- **Collaboration:** real-time multiplayer co-editing + shared agent sessions.
+- **Cloud agents:** offload long autonomous runs to remote sandboxes.
+- **Enterprise control plane:** SSO/SAML, org policies, audit export, self-hosted registry.
+- **Local models:** on-device inference (llama.cpp/ONNX) for offline AI.
+- **Team memory:** shared project/knowledge-graph sync across a team.
+- **Voice & multimodal:** voice commands, image/diagram understanding.
+- **Mobile companion:** monitor agent runs and approve actions on the go.
+- **Marketplace economy:** paid extensions, agent packs, model presets with revenue share.
+
+---
+
+## 26. Architecture Decision Records (ADRs)
+
+| ADR | Decision | Rationale |
+| --- | --- | --- |
+| ADR-1 | Electron + React renderer | Fastest path to a rich cross-cutting UI with web ecosystem; mitigations for memory in §24 |
+| ADR-2 | Rust native indexing sidecar | Required for 10M LOC perf; isolates CPU-heavy work from Node event loop |
+| ADR-3 | Secrets only in main process + DPAPI vault | Renderer is untrusted surface; keep keys out of renderer entirely |
+| ADR-4 | Provider adapter abstraction | Insulate against provider API churn; enable BYO endpoints |
+| ADR-5 | Local-first data, cloud only for identity/config | Privacy guarantee: source code never leaves device to Firebase |
+| ADR-6 | Checkpoints on every AI/agent edit | Reversibility is a core trust pillar; cheap snapshot refs |
+
+---
+
+## 27. Glossary
+
+| Term | Definition |
+| --- | --- |
+| Smart Apply | AST-aware merge of AI-proposed edits into source, conflict-safe |
+| Smart Diff | Semantic, intent-grouped diff rendering minimal hunks |
+| Task Graph | DAG of planned agent steps, reviewable before execution |
+| Checkpoint | Reversible snapshot created before/around an edit step |
+| Knowledge Graph | Nodes (files/symbols/concepts) + edges (imports/calls/decisions) |
+| Approval Gate | Mandatory human confirmation before risky/destructive ops |

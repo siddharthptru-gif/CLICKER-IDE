@@ -1,0 +1,30 @@
+.debug { display: flex; flex-direction: column; height: 100%; background: var(--bg-base); }
+.debug__toolbar { display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 10px; border-bottom: 1px solid var(--stroke-soft); flex-shrink: 0; }
+.debug__btn { width: 28px; height: 24px; display: grid; place-items: center; border-radius: 5px; color: var(--text-mid); border: 1px solid var(--stroke); font-size: 12px; }
+.debug__btn:hover:not(:disabled) { background: var(--bg-elev-2); color: var(--text-hi); }
+.debug__btn:disabled { opacity: 0.35; cursor: default; }
+.debug__btn--run { width: auto; padding: 0 12px; gap: 6px; display: flex; align-items: center; background: var(--accent-grad); color: white; border: none; font-weight: 600; }
+.debug__btn--stop { color: var(--danger); border-color: var(--danger); }
+.debug__state { margin-left: auto; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint); }
+.debug__state--paused { color: var(--warning); }
+.debug__state--running, .debug__state--launching { color: var(--accent-2); }
+.debug__state--terminated { color: var(--danger); }
+.debug__body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; }
+.debug__col { border-right: 1px solid var(--stroke-soft); overflow-y: auto; padding: 8px 10px; }
+.debug__col--console { border-right: none; }
+.debug__section-title { font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-faint); margin: 8px 0 6px; }
+.debug__section-title:first-child { margin-top: 0; }
+.debug__empty { font-size: 11.5px; color: var(--text-faint); }
+.debug__frame { display: flex; justify-content: space-between; gap: 8px; padding: 4px 6px; border-radius: 4px; font-size: 12px; color: var(--text-mid); cursor: pointer; }
+.debug__frame:hover { background: var(--bg-elev-2); }
+.debug__frame.is-active { background: var(--selection); color: var(--text-hi); }
+.debug__frame-loc { color: var(--text-faint); font-size: 10.5px; flex-shrink: 0; }
+.debug__watchadd input { width: 100%; background: var(--bg-elev-2); border: 1px solid var(--stroke); border-radius: 5px; color: var(--text-hi); font-size: 12px; padding: 5px 8px; }
+.debug__watch { display: flex; gap: 8px; font-size: 12px; padding: 3px 6px; }
+.debug__watch-expr { color: var(--accent-hi); font-family: var(--font-code); }
+.debug__watch-val { color: var(--text-mid); font-family: var(--font-code); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.debug__scope-head { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-mid); cursor: pointer; padding: 3px 0; }
+.debug__var { display: flex; align-items: center; gap: 4px; font-size: 12px; padding: 2px 0; cursor: default; font-family: var(--font-code); }
+.debug__var-name { color: var(--accent-2); }
+.debug__var-val { color: var(--text-lo); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.debug__console { flex: 1; font-size: 12px; color: var(--text-mid); line-height: 1.5; white-space: pre-wrap; word-break: break-word; }

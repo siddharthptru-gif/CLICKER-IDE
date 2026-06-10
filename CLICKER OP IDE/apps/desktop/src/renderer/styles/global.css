@@ -1,0 +1,198 @@
+@import '../theme/royal-black.css';
+@import '../theme/variants.css';
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Phase 25 — accessibility: UI zoom (uiScale) + high-contrast strokes. */
+html { font-size: calc(13px * var(--ui-scale, 1)); }
+:root[data-high-contrast='true'] {
+  --stroke-soft: #2a2a36;
+  --stroke: #4a4a5a;
+  --stroke-strong: #6a6a7e;
+  --text-mid: #ffffff;
+  --text-lo: #e0e0e0;
+  --text-faint: #b0b0b0;
+}
+
+body {
+  background: var(--bg-void);
+  color: var(--text-hi);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  user-select: none;
+}
+
+/* Chat / agent / dashboard / docs surfaces are textual — users must be able
+ * to select and copy responses normally (prompt §"COPY SELECTION FIX"). */
+.msg__body,
+.msg__text,
+.msg__code,
+.msg__code pre,
+.msg__cite,
+.aisurface__transcript,
+.agentrun__log,
+.agentrun__log-text,
+.agentrun__changegroup,
+.agentrun__cmd,
+.agentrun__filebtn,
+.wsdash__inner,
+.wsdash__sub,
+.wsdash__chip,
+input,
+textarea,
+.mono {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+::selection {
+  background: var(--selection);
+  color: var(--text-hi);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--stroke-strong);
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #44444f;
+  background-clip: padding-box;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+input,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.18);
+}
+
+a {
+  color: var(--accent-blue);
+  text-decoration: none;
+}
+
+.mono {
+  font-family: var(--font-code);
+}
+
+/* Utility: app-region drag for the frameless title bar */
+.drag {
+  -webkit-app-region: drag;
+}
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Debugger decorations (Monaco) */
+.bp-glyph::before {
+  content: '';
+  display: block;
+  width: 11px;
+  height: 11px;
+  margin: 4px auto;
+  border-radius: 50%;
+  background: var(--danger);
+  box-shadow: 0 0 6px rgba(229, 72, 77, 0.55);
+}
+.paused-line {
+  background: rgba(255, 178, 61, 0.12);
+}
+.paused-glyph::before {
+  content: '▶';
+  color: var(--warning);
+  font-size: 11px;
+  display: block;
+  text-align: center;
+}
+
+/* Collaborator remote cursors (Phase 15) — fixed 6-color palette */
+.collab-line-7C5CFF { background: rgba(124, 92, 255, 0.1); box-shadow: inset 2px 0 0 #7C5CFF; }
+.collab-label-7C5CFF { color: #7C5CFF; font-style: italic; opacity: 0.8; }
+.collab-line-27E0E0 { background: rgba(39, 224, 224, 0.1); box-shadow: inset 2px 0 0 #27E0E0; }
+.collab-label-27E0E0 { color: #27E0E0; font-style: italic; opacity: 0.8; }
+.collab-line-3DDC84 { background: rgba(61, 220, 132, 0.1); box-shadow: inset 2px 0 0 #3DDC84; }
+.collab-label-3DDC84 { color: #3DDC84; font-style: italic; opacity: 0.8; }
+.collab-line-FFB23D { background: rgba(255, 178, 61, 0.1); box-shadow: inset 2px 0 0 #FFB23D; }
+.collab-label-FFB23D { color: #FFB23D; font-style: italic; opacity: 0.8; }
+.collab-line-FF5C72 { background: rgba(255, 92, 114, 0.1); box-shadow: inset 2px 0 0 #FF5C72; }
+.collab-label-FF5C72 { color: #FF5C72; font-style: italic; opacity: 0.8; }
+.collab-line-9B82FF { background: rgba(155, 130, 255, 0.1); box-shadow: inset 2px 0 0 #9B82FF; }
+.collab-label-9B82FF { color: #9B82FF; font-style: italic; opacity: 0.8; }

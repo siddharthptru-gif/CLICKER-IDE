@@ -1,0 +1,61 @@
+.bottomdock {
+  grid-area: dock;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-elev-1);
+  border-top: 1px solid var(--stroke-soft);
+  height: 100%;
+  overflow: hidden;
+}
+.bottomdock__tabs {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  border-bottom: 1px solid var(--stroke-soft);
+  padding: 0 6px;
+  flex-shrink: 0;
+}
+.bottomdock__tab {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  position: relative;
+}
+.bottomdock__tab:hover {
+  color: var(--text-mid);
+}
+.bottomdock__tab.is-active {
+  color: var(--text-hi);
+}
+.bottomdock__tab.is-active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 8px;
+  right: 8px;
+  height: 2px;
+  background: var(--accent-grad);
+}
+.bottomdock__spacer {
+  flex: 1;
+}
+.bottomdock__close {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  color: var(--text-lo);
+}
+.bottomdock__close:hover {
+  background: var(--bg-elev-2);
+  color: var(--text-hi);
+}
+.bottomdock__body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}

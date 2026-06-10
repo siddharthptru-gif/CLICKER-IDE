@@ -1,0 +1,12 @@
+{
+  "_comment": "Optional. The default clicker-2b464 config is baked into the app. Copy this to firebase.config.local.json (git-ignored) ONLY to point at a different Firebase project. The Firebase apiKey is an app identifier, not a secret (PRD §9). Auth is email/password — no OAuth client is required.",
+  "firebase": {
+    "apiKey": "YOUR_FIREBASE_WEB_API_KEY",
+    "authDomain": "your-project.firebaseapp.com",
+    "databaseURL": "https://your-project-default-rtdb.firebaseio.com",
+    "projectId": "your-project",
+    "storageBucket": "your-project.appspot.com",
+    "messagingSenderId": "000000000000",
+    "appId": "1:000000000000:web:abcdef"
+  }
+}

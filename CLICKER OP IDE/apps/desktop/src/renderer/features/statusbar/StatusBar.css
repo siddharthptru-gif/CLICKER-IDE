@@ -1,0 +1,72 @@
+.statusbar {
+  grid-area: status;
+  height: var(--statusbar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-void);
+  border-top: 1px solid var(--stroke-soft);
+  padding: 0 8px;
+  font-size: 11.5px;
+  color: var(--text-lo);
+}
+.statusbar__left,
+.statusbar__right {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.statusbar__item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: var(--statusbar-h);
+  padding: 0 8px;
+  color: var(--text-lo);
+  transition: background var(--motion-micro), color var(--motion-micro);
+}
+button.statusbar__item:hover {
+  background: var(--bg-elev-2);
+  color: var(--text-hi);
+}
+.statusbar__item--accent {
+  color: var(--accent-hi);
+}
+.statusbar__model {
+  color: var(--accent-2);
+}
+.statusbar__collab {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 6px;
+}
+.statusbar__avatar {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 8px;
+  font-weight: 700;
+  color: white;
+  border: 1px solid var(--bg-void);
+}
+
+.statusbar__ai {
+  color: var(--text-hi);
+}
+.statusbar__pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--info);
+  box-shadow: 0 0 0 0 var(--info);
+  animation: statusbar-pulse 1.4s cubic-bezier(0.66, 0, 0, 1) infinite;
+  flex-shrink: 0;
+}
+@keyframes statusbar-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(88, 166, 255, 0.45); }
+  70%  { box-shadow: 0 0 0 7px rgba(88, 166, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(88, 166, 255, 0); }
+}

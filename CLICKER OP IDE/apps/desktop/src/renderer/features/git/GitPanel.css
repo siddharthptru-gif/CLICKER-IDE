@@ -1,0 +1,196 @@
+.git {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.git__empty {
+  padding: 24px 20px;
+  color: var(--text-faint);
+  font-size: 12.5px;
+  text-align: center;
+}
+.git__branchbar {
+  display: flex;
+  gap: 6px;
+  padding: 0 10px 8px;
+}
+.git__branch {
+  flex: 1;
+  background: var(--bg-elev-2);
+  border: 1px solid var(--stroke);
+  border-radius: 6px;
+  color: var(--text-mid);
+  font-size: 12px;
+  padding: 5px 8px;
+}
+.git__sync {
+  background: var(--bg-elev-2);
+  border: 1px solid var(--stroke);
+  border-radius: 6px;
+  color: var(--text-lo);
+  font-size: 11.5px;
+  padding: 0 9px;
+}
+.git__sync:hover:not(:disabled) {
+  color: var(--text-hi);
+  border-color: var(--stroke-strong);
+}
+.git__tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 10px 6px;
+}
+.git__tabs button {
+  font-size: 11.5px;
+  color: var(--text-lo);
+  padding: 4px 10px;
+  border-radius: 5px;
+}
+.git__tabs button.is-active {
+  background: var(--selection);
+  color: var(--text-hi);
+}
+.git__scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 10px 16px;
+}
+.git__commitbox {
+  margin-bottom: 12px;
+}
+.git__msg {
+  width: 100%;
+  background: var(--bg-elev-2);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-control);
+  color: var(--text-hi);
+  font-size: 12.5px;
+  padding: 8px 10px;
+  resize: vertical;
+  outline: none;
+  font-family: var(--font-ui);
+}
+.git__msg:focus {
+  border-color: var(--accent);
+}
+.git__commit-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+.git__gen {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--accent-2);
+  border: 1px solid var(--stroke);
+  border-radius: 6px;
+  padding: 5px 10px;
+}
+.git__gen:hover {
+  border-color: var(--accent-2);
+}
+.git__do-commit {
+  flex: 1;
+  background: var(--accent-grad);
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 6px;
+}
+.git__do-commit:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.git__section {
+  margin-top: 12px;
+}
+.git__section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-lo);
+  padding: 4px 0;
+}
+.git__section-action {
+  font-size: 10.5px;
+  color: var(--accent-hi);
+}
+.git__file {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  font-size: 12.5px;
+  color: var(--text-mid);
+}
+.git__file:hover {
+  background: var(--bg-elev-2);
+}
+.git__badge {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.git__badge--modified { background: rgba(255, 178, 61, 0.18); color: var(--warning); }
+.git__badge--added { background: rgba(61, 220, 132, 0.18); color: var(--success); }
+.git__badge--untracked { background: var(--selection); color: var(--accent-hi); }
+.git__badge--deleted { background: rgba(229, 72, 77, 0.18); color: var(--danger); }
+.git__badge--renamed { background: var(--selection); color: var(--accent-2); }
+.git__badge--conflict { background: rgba(229, 72, 77, 0.25); color: var(--danger); }
+.git__file-name {
+  cursor: pointer;
+  flex-shrink: 0;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.git__file-name:hover {
+  color: var(--text-hi);
+}
+.git__file-path {
+  flex: 1;
+  font-size: 10.5px;
+  color: var(--text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
+}
+.git__file-action {
+  width: 20px;
+  color: var(--text-lo);
+  font-size: 14px;
+}
+.git__file-action:hover {
+  color: var(--text-hi);
+}
+.git__commit {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--stroke-soft);
+}
+.git__commit-subject {
+  font-size: 12.5px;
+  color: var(--text-hi);
+}
+.git__commit-meta {
+  font-size: 11px;
+  color: var(--text-faint);
+  margin-top: 3px;
+}
+.git__refs {
+  margin-left: 6px;
+  color: var(--accent-2);
+}

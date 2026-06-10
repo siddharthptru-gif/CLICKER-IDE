@@ -1,0 +1,23 @@
+{
+  "name": "clicker-ide",
+  "version": "1.3.0",
+  "private": true,
+  "description": "CLICKER IDE — a Windows-native, AI-first coding IDE",
+  "author": "Clicker",
+  "license": "UNLICENSED",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @clicker/desktop",
+    "build": "npm run build --workspace @clicker/shared && npm run build --workspace @clicker/desktop",
+    "typecheck": "npm run typecheck --workspace @clicker/shared && npm run typecheck --workspace @clicker/desktop",
+    "package": "npm run package --workspace @clicker/desktop",
+    "package:signed": "npm run package:signed --workspace @clicker/desktop",
+    "lint": "echo \"(lint placeholder — wired in Phase 11)\""
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

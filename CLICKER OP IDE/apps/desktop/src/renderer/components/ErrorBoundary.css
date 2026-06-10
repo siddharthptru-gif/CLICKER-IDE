@@ -1,0 +1,40 @@
+.errorboundary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  height: 100%;
+  background: var(--bg-base);
+  color: var(--text-mid);
+  align-items: flex-start;
+  justify-content: center;
+  overflow: auto;
+}
+.errorboundary__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--danger);
+}
+.errorboundary__msg {
+  font-family: var(--font-code);
+  font-size: 12px;
+  background: var(--bg-elev-1);
+  border: 1px solid var(--stroke);
+  padding: 12px;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  max-width: 100%;
+  overflow-x: auto;
+  user-select: text;
+}
+.errorboundary__btn {
+  background: var(--accent-blue);
+  color: #061018;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 12.5px;
+}
+.errorboundary__btn:hover {
+  background: var(--accent-blue-hi);
+}

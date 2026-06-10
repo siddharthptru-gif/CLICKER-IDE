@@ -1,0 +1,63 @@
+/*
+ * Clicker Noir — theme variants (PRD §6.0, Phase 22).
+ * Each variant re-tints the layered-black surfaces + strokes. The accent is
+ * controlled independently by the user (applyTheme sets --accent inline), so
+ * these only override the background/elevation palette and a default accent
+ * pair used when the user has not picked a custom accent.
+ *
+ * 'royal-black' is the baseline defined in royal-black.css — no override needed.
+ */
+
+/* Midnight — deep cobalt blue undertone */
+:root[data-theme='midnight'] {
+  --bg-void: #04060d;
+  --bg-base: #080b14;
+  --bg-elev-1: #0d1220;
+  --bg-elev-2: #131a2c;
+  --bg-elev-3: #1b2540;
+  --bg-glass: rgba(14, 20, 38, 0.72);
+  --stroke-soft: #15203a;
+  --stroke: #1f2c4a;
+  --stroke-strong: #2d3d63;
+  --selection: rgba(80, 130, 255, 0.2);
+}
+
+/* Carbon — neutral graphite, no color tint */
+:root[data-theme='carbon'] {
+  --bg-void: #060606;
+  --bg-base: #0c0c0c;
+  --bg-elev-1: #141414;
+  --bg-elev-2: #1c1c1c;
+  --bg-elev-3: #262626;
+  --bg-glass: rgba(22, 22, 22, 0.74);
+  --stroke-soft: #1d1d1d;
+  --stroke: #2a2a2a;
+  --stroke-strong: #3a3a3a;
+}
+
+/* Nebula — warm violet/magenta haze */
+:root[data-theme='nebula'] {
+  --bg-void: #08050c;
+  --bg-base: #0d0913;
+  --bg-elev-1: #14101d;
+  --bg-elev-2: #1c1628;
+  --bg-elev-3: #271d39;
+  --bg-glass: rgba(26, 18, 38, 0.72);
+  --stroke-soft: #221a30;
+  --stroke: #2e2440;
+  --stroke-strong: #3e3056;
+  --selection: rgba(190, 100, 255, 0.2);
+}
+
+/* Obsidian — true OLED black */
+:root[data-theme='obsidian'] {
+  --bg-void: #000000;
+  --bg-base: #000000;
+  --bg-elev-1: #0a0a0a;
+  --bg-elev-2: #121212;
+  --bg-elev-3: #1a1a1a;
+  --bg-glass: rgba(8, 8, 8, 0.8);
+  --stroke-soft: #141414;
+  --stroke: #222222;
+  --stroke-strong: #313131;
+}

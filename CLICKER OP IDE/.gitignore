@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.npm/
+
+# Build output
+dist/
+out/
+build/
+*.tsbuildinfo
+
+# Electron packaging
+release/
+apps/desktop/release/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Code-signing certs & keys — NEVER commit
+build-certs/
+apps/desktop/build-certs/
+*.pfx
+*.p12
+.pfx-password
+
+# Local config & secrets — NEVER commit
+.env
+.env.local
+*.local.json
+apps/desktop/firebase.config.local.json
+vault/
+*.vault
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

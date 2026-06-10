@@ -1,0 +1,7 @@
+Create a dedicated **AI Providers Hub** page (not inside Settings) with tabs for **Providers, Models, Routing, Credentials, and Diagnostics**. Implement full support for OpenAI, Anthropic,
+Google, OpenRouter, DeepSeek, Groq, xAI, Together, Fireworks, Cohere, Mistral, Ollama, LM Studio, and custom endpoints with Base URL, API Key, Headers, Organization, Auto-Detect Provider, Test
+Connection, and Discover Models functionality.The page must automatically detect provider type from Base URL, validate credentials, fetch available models, display capabilities (context window, tools, vision, reasoning, pricing if
+available), and allow users to assign different models for Chat, Code Generation, Completion, Agents, Planning, Reasoning, and Refactoring.
+Do not create mock UI or placeholder logic. Build the actual backend, API integrations, diagnostics system, model discovery system, routing system, persistence layer, and frontend. Verify
+everything works end-to-end and show the exact files changed and implemented.
+@prompt.txt built this exactly in app from this ok and then rebuild the installer ok

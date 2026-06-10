@@ -1,0 +1,104 @@
+{
+  "meta": {
+    "minClientVersion": "0.1.0",
+    "featureFlags": {
+      "terminal": true,
+      "git": true,
+      "semanticSearch": true,
+      "agents": false,
+      "marketplace": false
+    },
+    "announcements": {
+      "welcome": {
+        "title": "Welcome to CLICKER IDE",
+        "body": "Phases 0–4 are live: editor, auth, terminal, Git, and semantic search.",
+        "createdAt": 1749200000000
+      }
+    }
+  },
+  "marketplace": {
+    "extensions": {
+      "clicker_theme_royal_black": {
+        "id": "clicker.theme-royal-black",
+        "name": "Royal Black Theme",
+        "publisher": "clicker",
+        "version": "1.0.0",
+        "rating": 5,
+        "installs": 0,
+        "manifestRef": "extensions/clicker_theme_royal_black/manifest.json"
+      }
+    }
+  },
+  "users": {
+    "EXAMPLE_UID_REPLACE_OR_DELETE": {
+      "profile": {
+        "displayName": "Clicker Developer",
+        "email": "developer@example.com",
+        "photoURL": null,
+        "plan": "free",
+        "createdAt": 1749200000000,
+        "lastLogin": 1749200000000
+      },
+      "preferences": {
+        "settings": {
+          "general": {
+            "telemetryOptIn": false,
+            "updateChannel": "stable",
+            "restoreLastWorkspace": true
+          },
+          "editor": {
+            "fontSize": 13,
+            "fontFamily": "'JetBrains Mono', 'Cascadia Code', Consolas, monospace",
+            "tabSize": 2,
+            "formatOnSave": false,
+            "minimap": true,
+            "ghostText": true,
+            "wordWrap": "off"
+          },
+          "theme": {
+            "variant": "royal-black",
+            "accent": "#7C5CFF",
+            "reducedMotion": false,
+            "density": "comfortable"
+          }
+        },
+        "updatedAt": 1749200000000
+      },
+      "providers": {
+        "openai": {
+          "name": "OpenAI",
+          "type": "openai",
+          "enabled": false,
+          "hasKey": false
+        }
+      },
+      "endpoints": {},
+      "workspaces": {
+        "ws_example": {
+          "name": "my-project",
+          "rootPathHash": "0000000000000000",
+          "lastOpened": 1749200000000
+        }
+      },
+      "usage": {
+        "202506": {
+          "06": {
+            "tokens": 0,
+            "cost": 0,
+            "requests": 0
+          }
+        }
+      },
+      "billing": {
+        "plan": "free",
+        "budgetCaps": {
+          "monthlyUsd": 0
+        }
+      },
+      "sync": {
+        "lastSyncAt": 1749200000000,
+        "schemaVersion": 1
+      }
+    }
+  }
+}

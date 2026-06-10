@@ -1,0 +1,36 @@
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--stroke-soft);
+  background: var(--bg-base);
+  font-size: 11.5px;
+  color: var(--text-lo);
+  user-select: text;
+  -webkit-user-select: text;
+  flex-shrink: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.breadcrumbs--empty {
+  height: 24px;
+  border-bottom: 1px solid var(--stroke-soft);
+}
+.breadcrumbs__seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.breadcrumbs__name {
+  color: var(--text-mid);
+}
+.breadcrumbs__seg:last-child .breadcrumbs__name {
+  color: var(--text-hi);
+  font-weight: 500;
+}
+.breadcrumbs__sep {
+  color: var(--text-faint);
+  font-size: 12px;
+}

@@ -1,0 +1,238 @@
+.agentrun {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px;
+  overflow-y: auto;
+  height: 100%;
+  /* The agent log can grow to hundreds of rows during a long run — keep its
+     reflows local so they don't ripple through the rest of the shell (§9). */
+  contain: layout paint style;
+}
+.agentrun--empty {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--text-faint);
+  gap: 14px;
+}
+.agentrun--empty svg {
+  color: var(--accent);
+}
+.agentrun--empty p {
+  font-size: 12.5px;
+  max-width: 240px;
+  line-height: 1.6;
+}
+.agentrun__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.agentrun__status {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--bg-elev-2);
+  color: var(--text-mid);
+}
+.agentrun__status--executing, .agentrun__status--planning, .agentrun__status--verifying {
+  color: var(--accent-2);
+  background: var(--selection);
+}
+.agentrun__status--awaiting_approval { color: var(--warning); background: rgba(210, 153, 34, 0.12); }
+.agentrun__status--succeeded { color: var(--success); background: rgba(63, 185, 80, 0.12); }
+.agentrun__status--failed, .agentrun__status--rolled_back { color: var(--danger); background: rgba(229, 72, 77, 0.12); }
+.agentrun__files {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+.agentrun__stop {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  border-radius: 6px;
+  padding: 3px 8px;
+}
+.agentrun__goal {
+  font-size: 13px;
+  color: var(--text-hi);
+  background: var(--bg-elev-2);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-control);
+  padding: 8px 10px;
+}
+.agentrun__tasks {
+  display: flex;
+  flex-direction: column;
+}
+.agentrun__task {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0 8px 4px;
+  position: relative;
+}
+.agentrun__task:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 20px;
+  bottom: -4px;
+  width: 1px;
+  background: var(--stroke);
+}
+.agentrun__node {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 5px;
+  background: var(--text-faint);
+  flex-shrink: 0;
+  z-index: 1;
+}
+.agentrun__task--running .agentrun__node { background: var(--accent-2); box-shadow: var(--glow); animation: breathe 1.6s infinite; }
+.agentrun__task--succeeded .agentrun__node { background: var(--success); }
+.agentrun__task--failed .agentrun__node { background: var(--danger); }
+.agentrun__task--awaiting_approval .agentrun__node { background: var(--warning); }
+.agentrun__task-body { flex: 1; }
+.agentrun__task-title { font-size: 12.5px; color: var(--text-hi); }
+.agentrun__task-detail { font-size: 11.5px; color: var(--text-faint); margin-top: 2px; }
+.agentrun__task-status {
+  font-size: 10px;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.agentrun__approval {
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-control);
+  padding: 10px 12px;
+  background: rgba(255, 178, 61, 0.06);
+}
+.agentrun__approval--high { border-color: var(--danger); background: rgba(255, 92, 114, 0.06); }
+.agentrun__approval-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-hi);
+}
+.agentrun__approval-cmd {
+  margin-top: 8px;
+  font-size: 12px;
+  background: var(--bg-void);
+  border-radius: 6px;
+  padding: 6px 8px;
+  color: var(--text-mid);
+  word-break: break-all;
+}
+.agentrun__approval-reason { margin-top: 6px; font-size: 11.5px; color: var(--text-lo); }
+.agentrun__approval-actions { display: flex; gap: 8px; margin-top: 10px; justify-content: flex-end; }
+.agentrun__deny {
+  font-size: 12px;
+  color: var(--text-mid);
+  border: 1px solid var(--stroke-strong);
+  border-radius: 6px;
+  padding: 5px 14px;
+}
+.agentrun__approve {
+  font-size: 12px;
+  font-weight: 600;
+  color: white;
+  background: var(--accent-grad);
+  border-radius: 6px;
+  padding: 5px 14px;
+}
+.agentrun__log {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11.5px;
+  /* The log can grow long; let the browser skip layout for off-screen rows. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+.agentrun__log-row {
+  display: flex;
+  gap: 8px;
+  color: var(--text-lo);
+  padding: 2px 0;
+}
+.agentrun__log-row.is-fail .agentrun__log-text { color: var(--danger); }
+.agentrun__log-row--thinking .agentrun__log-text { color: var(--text-faint); font-style: italic; }
+.agentrun__log-kind {
+  flex-shrink: 0;
+  width: 70px;
+  color: var(--accent-2);
+  text-transform: uppercase;
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  padding-top: 1px;
+}
+.agentrun__log-text { flex: 1; word-break: break-word; font-family: var(--font-code); user-select: text; }
+
+.agentrun__build {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  letter-spacing: 0.04em;
+}
+.agentrun__build.is-ok { color: var(--success); background: rgba(63, 185, 80, 0.12); }
+.agentrun__build.is-fail { color: var(--danger); background: rgba(229, 72, 77, 0.12); }
+
+/* File-modification + commands panel (prompt §"FILE MODIFICATION VISIBILITY") */
+.agentrun__changes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--bg-elev-1);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-control);
+  padding: 10px 12px;
+}
+.agentrun__changegroup { display: flex; flex-direction: column; gap: 4px; }
+.agentrun__changegroup ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.agentrun__changekind {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+.agentrun__changekind--add { color: var(--success); background: rgba(63, 185, 80, 0.10); }
+.agentrun__changekind--mod { color: var(--info); background: rgba(88, 166, 255, 0.10); }
+.agentrun__changekind--del { color: var(--danger); background: rgba(229, 72, 77, 0.10); }
+.agentrun__changekind--cmd { color: var(--warning); background: rgba(210, 153, 34, 0.10); }
+.agentrun__filebtn {
+  text-align: left;
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  color: var(--text-mid);
+  background: transparent;
+  padding: 1px 0;
+  border: 0;
+  cursor: pointer;
+  user-select: text;
+}
+.agentrun__filebtn:hover { color: var(--text-hi); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.agentrun__cmd {
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  color: var(--text-mid);
+  background: var(--bg-void);
+  padding: 1px 6px;
+  border-radius: 4px;
+  user-select: text;
+}

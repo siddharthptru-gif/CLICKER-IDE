@@ -1,0 +1,82 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+
+        "profile": {
+          ".validate": "newData.hasChildren(['email'])",
+          "email": { ".validate": "newData.isString()" },
+          "displayName": { ".validate": "newData.isString() || !newData.exists()" },
+          "photoURL": { ".validate": "newData.isString() || !newData.exists()" },
+          "plan": { ".validate": "newData.val() === 'free' || newData.val() === 'pro' || newData.val() === 'enterprise'" },
+          "createdAt": { ".validate": "newData.isNumber()" },
+          "lastLogin": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        },
+
+        "preferences": {
+          ".validate": "newData.hasChildren(['updatedAt'])"
+        },
+
+        "sync": {
+          "lastSyncAt": { ".validate": "newData.isNumber()" }
+        },
+
+        "providers": {
+          "$providerId": {
+            ".validate": "!newData.hasChild('apiKey') && !newData.hasChild('key') && !newData.hasChild('secret')"
+          }
+        },
+
+        "endpoints": {
+          "$endpointId": {
+            ".validate": "!newData.hasChild('apiKey') && !newData.hasChild('key') && !newData.hasChild('secret')"
+          }
+        },
+
+        "workspaces": {
+          "$wsId": {
+            ".validate": "newData.hasChildren(['name'])"
+          }
+        },
+
+        "usage": {
+          "$yyyymm": {
+            "$day": {
+              ".validate": "newData.hasChildren()"
+            }
+          }
+        },
+
+        "billing": {}
+      }
+    },
+
+    "collab": {
+      "$wsKey": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        "presence": {
+          "$uid": {
+            ".validate": "newData.hasChildren(['name']) || !newData.exists()"
+          }
+        }
+      }
+    },
+
+    "marketplace": {
+      ".read": "auth != null",
+      ".write": false
+    },
+
+    "meta": {
+      ".read": "auth != null",
+      ".write": false
+    }
+  }
+}

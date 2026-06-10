@@ -1,0 +1,70 @@
+/* Extensions side panel */
+.ext__list { flex: 1; overflow-y: auto; padding: 6px 10px; }
+.ext__empty { color: var(--text-faint); font-size: 12px; line-height: 1.6; padding: 14px 4px; }
+.ext__item { border: 1px solid var(--stroke); border-radius: var(--radius-control); padding: 10px; margin-bottom: 8px; background: var(--bg-elev-1); }
+.ext__item.is-disabled { opacity: 0.6; }
+.ext__item-head { display: flex; justify-content: space-between; align-items: baseline; }
+.ext__name { font-size: 13px; font-weight: 500; color: var(--text-hi); }
+.ext__ver { font-size: 10.5px; color: var(--text-faint); }
+.ext__pub-line { font-size: 11px; color: var(--text-lo); margin-top: 2px; }
+.ext__desc { font-size: 11.5px; color: var(--text-faint); margin-top: 6px; line-height: 1.5; }
+.ext__perms { font-size: 10.5px; color: var(--warning); margin-top: 6px; }
+.ext__cmds { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.ext__cmd { font-size: 11px; color: var(--accent-hi); border: 1px solid var(--stroke); border-radius: 5px; padding: 3px 8px; }
+.ext__cmd:hover { border-color: var(--accent); }
+.ext__actions { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.ext__stars { display: flex; }
+.ext__stars button { color: var(--stroke-strong); font-size: 13px; }
+.ext__stars button.is-on { color: var(--warning); }
+.ext__toggle { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-lo); }
+.ext__remove { margin-left: auto; font-size: 11px; color: var(--danger); }
+.ext__remove:hover { text-decoration: underline; }
+.ext__footer { padding: 10px; border-top: 1px solid var(--stroke-soft); }
+.ext__pub { width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: var(--text-mid); border: 1px dashed var(--stroke-strong); border-radius: 6px; padding: 8px; }
+.ext__pub:hover { color: var(--text-hi); border-color: var(--accent); }
+
+/* Marketplace route */
+.mkt { height: 100%; overflow-y: auto; background: var(--bg-base); }
+.mkt__inner { max-width: 860px; margin: 0 auto; padding: 28px 40px 60px; }
+.mkt__back { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-lo); margin-bottom: 18px; }
+.mkt__back:hover { color: var(--text-hi); }
+.mkt__title { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 600; }
+.mkt__title svg { color: var(--accent); }
+.mkt__search { width: 100%; margin-top: 18px; background: var(--bg-elev-2); border: 1px solid var(--stroke); border-radius: var(--radius-control); color: var(--text-hi); font-size: 13.5px; padding: 10px 14px; outline: none; }
+.mkt__search:focus { border-color: var(--accent); }
+.mkt__empty { color: var(--text-faint); font-size: 13px; margin-top: 24px; line-height: 1.7; }
+.mkt__link { color: var(--accent-hi); }
+.mkt__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 20px; }
+.mkt__card { border: 1px solid var(--stroke); border-radius: var(--radius-panel); padding: 16px; background: var(--bg-elev-1); }
+.mkt__card-head { display: flex; justify-content: space-between; align-items: baseline; }
+.mkt__card-name { font-size: 14px; font-weight: 600; color: var(--text-hi); }
+.mkt__card-ver { font-size: 11px; color: var(--text-faint); }
+.mkt__card-pub { font-size: 12px; color: var(--text-lo); margin-top: 2px; }
+.mkt__card-desc { font-size: 12px; color: var(--text-faint); margin-top: 8px; line-height: 1.5; }
+.mkt__card-foot { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.mkt__rating { font-size: 12px; color: var(--warning); }
+.mkt__installs { font-size: 11.5px; color: var(--text-faint); }
+.mkt__install { margin-left: auto; font-size: 12px; font-weight: 600; color: white; background: var(--accent-grad); border-radius: 6px; padding: 5px 14px; }
+
+/* Marketplace tabs + store/earnings (Phase 21 economy) */
+.mkt__tabs { display: flex; gap: 4px; margin-top: 18px; border-bottom: 1px solid var(--stroke-soft); }
+.mkt__tabs button { font-size: 13px; color: var(--text-lo); padding: 8px 14px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.mkt__tabs button:hover { color: var(--text-hi); }
+.mkt__tabs button.is-active { color: var(--text-hi); border-bottom-color: var(--accent); }
+.mkt__tabs--sub { border-bottom: none; margin-top: 16px; }
+.mkt__tabs--sub button { font-size: 12px; padding: 5px 10px; border: 1px solid var(--stroke); border-radius: 999px; margin: 0; }
+.mkt__tabs--sub button.is-active { border-color: var(--accent); background: var(--selection); }
+.mkt__kind { font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--accent-hi); }
+.mkt__price { font-size: 12.5px; font-weight: 600; color: var(--text-hi); }
+.mkt__install--use { background: var(--accent-2); color: #04201f; }
+.mkt__owned { margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--success); }
+.mkt__kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+.mkt__kpi { border: 1px solid var(--stroke); border-radius: var(--radius-panel); padding: 14px; background: var(--bg-elev-1); }
+.mkt__kpi.is-accent { border-color: var(--accent); }
+.mkt__kpi-value { font-size: 18px; font-weight: 600; color: var(--text-hi); }
+.mkt__kpi-label { font-size: 11px; color: var(--text-lo); margin-top: 2px; }
+.mkt__section-title { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--text-lo); margin: 22px 0 8px; }
+.mkt__earn-row { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border: 1px solid var(--stroke-soft); border-radius: 8px; margin-bottom: 6px; font-size: 13px; }
+.mkt__earn-name { color: var(--text-hi); flex: 1; }
+.mkt__earn-sales { color: var(--text-lo); font-size: 12px; }
+.mkt__earn-payout { color: var(--success); font-weight: 600; }

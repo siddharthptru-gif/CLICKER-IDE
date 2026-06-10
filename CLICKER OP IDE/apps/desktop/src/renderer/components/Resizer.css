@@ -1,0 +1,20 @@
+.resizer {
+  z-index: 20;
+  flex-shrink: 0;
+  transition: background var(--motion-micro);
+}
+.resizer--vertical {
+  width: 5px;
+  margin: 0 -2px;
+  cursor: col-resize;
+}
+.resizer--horizontal {
+  height: 5px;
+  margin: -2px 0;
+  cursor: row-resize;
+}
+.resizer:hover,
+.resizer:active {
+  background: var(--accent);
+  box-shadow: var(--glow);
+}

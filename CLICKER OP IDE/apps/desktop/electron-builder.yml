@@ -1,0 +1,90 @@
+appId: com.clicker.ide
+productName: CLICKER IDE
+copyright: Copyright © 2026 Clicker
+# npm workspaces hoist `electron` + prod deps to the repo root, so:
+#   - pin electronVersion (auto-detect won't find it under apps/desktop)
+#   - skip the npm rebuild step (no apps/desktop/node_modules to install into)
+#   - tell electron-builder where to actually find the node_modules tree
+electronVersion: 33.4.11
+npmRebuild: false
+nodeGypRebuild: false
+
+directories:
+  output: release
+  buildResources: resources
+
+files:
+  - out/**/*
+  - package.json
+
+# Windows-only by design (PRD §2.1). x64 + ARM64 per the NFR compatibility row.
+# A portable single-file exe target ships alongside the NSIS installers.
+win:
+  icon: resources/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+        - arm64
+    - target: portable
+      arch:
+        - x64
+  artifactName: ${productName}-Setup-${version}-${arch}.${ext}
+  # Code signing is supplied via env (CSC_LINK = path to .pfx, CSC_KEY_PASSWORD =
+  # its password). `npm run package:signed` points these at
+  # build-certs/clicker-codesign.pfx. Swap in a CA-issued cert for a
+  # globally-trusted signature. Timestamping keeps the signature valid past cert
+  # expiry.
+  signtoolOptions:
+    signingHashAlgorithms:
+      - sha256
+    rfc3161TimeStampServer: http://timestamp.digicert.com
+
+# Cross-platform foundations (PRD §25, Phase 19). Windows is the officially
+# supported tier; macOS/Linux are best-effort so the same codebase can target
+# them once those builds ship. `npm run package` still builds --win only.
+mac:
+  target:
+    - dmg
+    - zip
+  category: public.app-category.developer-tools
+  artifactName: ${productName}-${version}-${arch}.${ext}
+  darkModeSupport: true
+
+linux:
+  target:
+    - AppImage
+    - deb
+  category: Development
+  maintainer: Clicker
+  artifactName: ${productName}-${version}-${arch}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: CLICKER IDE
+  menuCategory: CLICKER
+  uninstallDisplayName: CLICKER IDE ${version}
+  # EULA shown on its own wizard page before install.
+  license: ../../LICENSE.txt
+  installerIcon: resources/icon.ico
+  uninstallerIcon: resources/icon.ico
+  installerHeaderIcon: resources/icon.ico
+  # Ask before deleting user data on uninstall (PRD §15.3 "keep or purge").
+  deleteAppDataOnUninstall: false
+  # Delta auto-updates (electron-updater). Differential packages keep updates small.
+  differentialPackage: true
+  include: ../../installer/installer.nsh
+
+portable:
+  artifactName: ${productName}-Portable-${version}-${arch}.${ext}
+
+publish:
+  - provider: generic
+    url: https://updates.clicker.dev/
+
+# MSIX target (clean install/uninstall, Store-class servicing) is produced in CI
+# alongside the bootstrapper; see installer/README.md.

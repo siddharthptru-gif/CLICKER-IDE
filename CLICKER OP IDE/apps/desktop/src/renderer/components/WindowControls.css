@@ -1,0 +1,53 @@
+.winctl {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  /* Critical: this lifts the buttons out of the parent titlebar drag region.
+     Without this, Windows treats clicks here as window-drag input and the
+     mouseup never reaches the React handler. */
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+.winctl__btn {
+  /* Every interactive control inside the title bar must also be no-drag
+     individually — Electron does NOT inherit no-drag through descendants
+     reliably on Windows once a drag is in progress. */
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+  width: 46px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--text-lo);
+  background: transparent;
+  border: 0;
+  cursor: default;
+  padding: 0;
+  /* Ensure clicks land on the button, not pass-through to the drag region. */
+  pointer-events: auto;
+  transition: background var(--motion-micro), color var(--motion-micro);
+}
+
+.winctl__btn:hover {
+  background: var(--bg-elev-2);
+  color: var(--text-hi);
+}
+
+.winctl__btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.winctl__btn:active {
+  background: var(--bg-elev-3);
+}
+
+.winctl__btn--close:hover {
+  background: var(--danger);
+  color: white;
+}
+
+.winctl__btn--close:active {
+  background: #e44d63;
+}

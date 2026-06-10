@@ -1,0 +1,104 @@
+/*
+ * Clicker Noir — premium "Cursor-class / Linear-class / VS Code-class" palette.
+ * Dark, layered surfaces. The accent is whatever the USER picks (settings.theme
+ * .accent). This stylesheet ships a neutral graphite default — there is no
+ * baked-in red glow, gradient, or crimson tint anywhere in the chrome.
+ *
+ * Color tokens are the single source of truth. Components must consume them.
+ * --accent / --accent-hi / --accent-2 / --accent-grad / --glow are written
+ * inline by store.applyTheme() once the user's accent is loaded so the entire
+ * UI re-tints without a stylesheet swap.
+ */
+:root {
+  /* Surfaces — deep-black → charcoal → graphite → slate. */
+  --bg-void:    #07090C;  /* deep black (chrome / shadow) */
+  --bg-base:    #0B0D10;  /* deep black */
+  --bg-elev-1:  #13161B;  /* charcoal */
+  --bg-elev-2:  #1A1F27;  /* graphite */
+  --bg-elev-3:  #232A34;  /* slate */
+  --bg-glass:   rgba(19, 22, 27, 0.78);
+
+  /* Strokes — quiet hairlines that don't shout. */
+  --stroke-soft:   #161A20;
+  --stroke:        #232830;
+  --stroke-strong: #313845;
+
+  /* Accent — VS Code "Dark Modern" blue by default. Overwritten inline once
+     the user picks a different accent in Settings. The whole UI re-tints
+     from this single token (via store.applyTheme), so swapping accent is a
+     one-variable change. */
+  --accent: #0E70C0;
+  --accent-hi: #2A8AD8;
+  --accent-2: #094B85;
+  --accent-grad: linear-gradient(135deg, #0E70C0, #094B85);
+  --glow: 0 0 0 0 transparent;
+
+  /* Electric blue — secondary accent, used for links / focus / info. */
+  --accent-blue: #2A8AD8;
+  --accent-blue-hi: #58A6FF;
+
+  /* Text — soft-white headlines fading to slate-grey body and faint helpers. */
+  --text-hi:    #F5F7FA;  /* soft white */
+  --text-mid:   #C7CDD6;
+  --text-lo:    #9AA4B2;
+  --text-faint: #6A727F;
+
+  /* Status — semantic colors only, never used for chrome decoration. */
+  --danger: #E5484D;
+  --warning: #D29922;
+  --success: #3FB950;
+  --info: #58A6FF;
+
+  /* Typography */
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-code: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+
+  /* Radii */
+  --radius-panel: 12px;
+  --radius-control: 8px;
+  --radius-chip: 6px;
+
+  /* Motion */
+  --motion-micro: 120ms;
+  --motion-standard: 220ms;
+  --motion-hero: 400ms;
+  --ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Spacing scale (4px base) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* Selection / focus — solid VS Code blue tint. Visible (not transparent),
+     matching the chat/IDE behaviour the user requested. */
+  --selection: rgba(38, 128, 210, 0.42);
+  --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.55);
+
+  /* Layout dims */
+  --activity-w: 48px;
+  --statusbar-h: 24px;
+  --titlebar-h: 36px;
+}
+
+/* Compact density (PRD §6.0 spacing) */
+:root[data-density='compact'] {
+  --sp-3: 10px;
+  --sp-4: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-micro: 0ms;
+    --motion-standard: 0ms;
+    --motion-hero: 0ms;
+  }
+}
+:root[data-reduced-motion='true'] {
+  --motion-micro: 0ms;
+  --motion-standard: 0ms;
+  --motion-hero: 0ms;
+}
